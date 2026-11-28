@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connecteur Claude</title>
+<style>
+:root{--fond:#f6f1ea;--carte:#fff;--encre:#1f2937;--doux:#4b5563;--pale:#6b7280;--trait:#e7e1d8;--vert:#1f2b25;--ok:#047857;--ko:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{max-width:1100px;padding:26px 30px 60px}
+.surtitre{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--pale)}
+h1{margin:4px 0 6px;font-size:32px}
+.intro{color:var(--doux);max-width:760px;margin:0 0 20px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media (max-width:760px){.chiffres{grid-template-columns:1fr}}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:16px 18px}
+.carte .nom{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
+.carte .val{font-size:20px;font-weight:700;margin-top:4px}
+.ok{color:var(--ok)} .ko{color:var(--ko)}
+.adresse{background:#ece6dc;border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.adresse code{background:#fff;border:1px solid var(--trait);border-radius:8px;padding:6px 10px;font-size:16px}
+.adresse button{font:600 15px system-ui,sans-serif;background:var(--vert);color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+h2{font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 6px}
+h2 small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--pale);font-size:15px;margin-left:8px}
+.sous{color:var(--doux);margin:0 0 12px;max-width:760px}
+ol.etapes{margin:0;padding-left:22px}
+ol.etapes li{margin:6px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--trait);border-radius:16px;overflow:hidden}
+th{text-align:left;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--pale);background:#f3eee6;padding:12px 16px}
+td{padding:14px 16px;border-top:1px solid var(--trait);vertical-align:top}
+td code{font-size:15px}
+.badge{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#eef2ec;border:1px solid #d9e2d6;border-radius:10px;padding:2px 8px}
+</style>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><div class="rubrique">Système</div><a href="/connecteur" aria-current="page"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">🎵</span>Musiques YouTube<em>bientôt</em></span><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
+
+<main class="page">
+  <div class="surtitre">Système</div>
+  <h1>Connecteur Claude</h1>
+  <p class="intro">Cette page ouvre une porte vers le tableau de bord pour ton application Claude. Au lieu de venir lire ici, tu demandes directement à Claude : « Il va pleuvoir demain ? », « Où en est l'or ? ». Ça marche dans ton abonnement Claude, sans frais en plus.</p>
+
+  <div class="chiffres">
+    <div class="carte"><div class="nom">État du connecteur</div><div class="val" id="etat">Vérification…</div></div>
+    <div class="carte"><div class="nom">Outils ouverts</div><div class="val" id="nb">…</div></div>
+    <div class="carte"><div class="nom">Assistant du tableau de bord</div><div class="val" id="assistant">Vérification…</div></div>
+  </div>
+
+  <div class="adresse">Adresse à recopier dans Claude : <code id="url"></code><button type="button" id="copier">Copier</button></div>
+
+  <h2>Comment le brancher</h2>
+  <ol class="etapes">
+    <li>Ouvre Claude (sur claude.ai ou l'application).</li>
+    <li>Va dans <b>Réglages → Connecteurs → Ajouter un connecteur personnalisé</b>.</li>
+    <li>Donne-lui un nom, par exemple « Ma maison », et colle l'adresse ci-dessus.</li>
+    <li>C'est tout : pose ta question à Claude, il viendra lire le tableau de bord.</li>
+  </ol>
+
+  <h2>Ce qui est ouvert <small id="nb2"></small></h2>
+  <p class="sous">Cette liste est lue directement sur le connecteur : Claude ne peut faire que ça, rien d'autre. Tout est en lecture seule, il ne peut rien modifier ni envoyer.</p>
+  <table>
+    <thead><tr><th>Outil</th><th>Nature</th><th>Ce qu'il fait</th></tr></thead>
+    <tbody id="outils"><tr><td colspan="3">Chargement…</td></tr></tbody>
+  </table>
+</main>
+
+<script>
+const URL_MCP=location.origin+"/api/mcp";
+document.getElementById("url").textContent=URL_MCP;
+document.getElementById("copier").onclick=async e=>{ try{ await navigator.clipboard.writeText(URL_MCP); e.target.textContent="Copié ✓"; }catch(_){ e.target.textContent="Sélectionne l'adresse"; } };
+(async()=>{
+  try{
+    const r=await fetch("/api/mcp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/list"})});
+    const outils=(await r.json()).result.tools;
+    document.getElementById("etat").innerHTML='<span class="ok">● Ouvert</span>';
+    document.getElementById("nb").textContent=outils.length+" outils · lecture seule";
+    document.getElementById("nb2").textContent=outils.length+" outils";
+    const tb=document.getElementById("outils"); tb.innerHTML="";
+    outils.forEach(o=>{
+      const tr=document.createElement("tr");
+      [["code",o.name],["badge",o.annotations&&o.annotations.readOnlyHint?"Lecture":"Écriture"],["",o.description]].forEach(([c,t])=>{
+        const td=document.createElement("td"), el=document.createElement(c==="code"?"code":"span");
+        if(c==="badge") el.className="badge"; el.textContent=t; td.appendChild(el); tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }catch(e){
+    document.getElementById("etat").innerHTML='<span class="ko">● Fermé</span>';
+    document.getElementById("nb").textContent="—";
+    document.getElementById("outils").innerHTML='<tr><td colspan="3">Le connecteur ne répond pas pour le moment.</td></tr>';
+  }
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    document.getElementById("assistant").innerHTML=r.status===503
+      ?'<span class="ko">● Pas encore branché</span> <small style="font-weight:400;color:var(--pale)">(clé API à ajouter)</small>'
+      :'<span class="ok">● Claude Haiku branché</span>';
+  }catch(e){ document.getElementById("assistant").textContent="—"; }
+})();
+</script>
+</body>
+</html>

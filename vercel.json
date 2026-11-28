@@ -3,7 +3,8 @@
     { "source": "/", "destination": "/accueil.html" },
     { "source": "/meteo", "destination": "/meteo.html" },
     { "source": "/investissements", "destination": "/investissements.html" },
-    { "source": "/actualites", "destination": "/actualites.html" }
+    { "source": "/actualites", "destination": "/actualites.html" },
+    { "source": "/connecteur", "destination": "/connecteur.html" }
   ],
   "headers": [
     { "source": "/bourse.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
