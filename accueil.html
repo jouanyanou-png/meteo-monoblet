@@ -225,10 +225,42 @@ function repondreTout(question){
 (function(){
   const fil=document.getElementById("fil"), champ=document.getElementById("texte");
   function bulle(texte,qui){ const d=document.createElement("div"); d.className="bulle "+qui; d.textContent=texte; fil.appendChild(d); fil.scrollTop=fil.scrollHeight; return d; }
-  function demander(q){
+  const regles=q=>{ try{ return repondreTout(q); }catch(e){ console.error(e); return "Oups, je n'ai pas réussi. Essaie une autre question."; } };
+  // Claude (clé API sur Vercel) si elle est branchée ; sinon l'assistant gratuit à règles
+  let historique=[], attenteMdp=null, claudeAbsent=false;
+  async function demanderClaude(q){
+    if(claudeAbsent) return null;
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question:q,historique,mot_de_passe:localStorage.getItem("mdpClaude")||""})});
+    if(r.status===503||r.status===404){ claudeAbsent=true; return null; }
+    if(r.status===401) return {mdp:true};
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.reponse) throw new Error(d.erreur||"erreur");
+    return {texte:d.reponse};
+  }
+  function modeMdp(on){ champ.type=on?"password":"text"; champ.placeholder=on?"Le mot de passe de Claude…":"Écris ta question ici…"; }
+  async function demander(q){
     q=q.trim(); if(!q) return;
-    bulle(q,"moi"); champ.value="";
-    try{ bulle(repondreTout(q),"lui"); }catch(e){ console.error(e); bulle("Oups, je n'ai pas réussi. Essaie une autre question.","lui"); }
+    champ.value="";
+    if(attenteMdp){ // on vient de taper le mot de passe
+      localStorage.setItem("mdpClaude",q); modeMdp(false); bulle("••••••","moi");
+      const question=attenteMdp; attenteMdp=null; return repondre(question,true);
+    }
+    bulle(q,"moi"); repondre(q,false);
+  }
+  async function repondre(q,apresMdp){
+    const att=bulle("…","lui");
+    try{
+      const c=await demanderClaude(q);
+      if(c&&c.mdp){
+        if(apresMdp) localStorage.removeItem("mdpClaude");
+        att.textContent=(apresMdp?"Ce n'est pas le bon mot de passe. ":"")+"Pour parler avec Claude, tape le mot de passe (une seule fois).";
+        attenteMdp=q; modeMdp(true); champ.focus(); return;
+      }
+      if(c){ att.textContent=c.texte; historique.push({role:"user",content:q},{role:"assistant",content:c.texte}); historique=historique.slice(-6); return; }
+      att.textContent=regles(q);
+    }catch(e){ console.error(e); att.textContent=regles(q); }
+    fil.scrollTop=fil.scrollHeight;
   }
   document.getElementById("question").onsubmit=e=>{e.preventDefault(); demander(champ.value);};
   document.querySelectorAll("#idees button").forEach(b=>b.onclick=()=>demander(b.textContent));
