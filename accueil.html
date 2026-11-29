@@ -86,6 +86,9 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 #question{display:flex;gap:8px;padding:12px;border-top:1px solid var(--trait)}
 #question input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cfd8d2;border-radius:10px}
 #question input:focus{outline:none;border-color:var(--vert)}
+.vers-claude{display:block;margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:#e08a4b;color:#fff;font-weight:700;text-align:center;text-decoration:none}
+.vers-claude small{display:block;font-weight:400;font-size:13px;opacity:.95}
+.vers-claude:hover,.vers-claude:focus-visible{background:#c9733a;outline:none}
 #question button{font:600 17px system-ui,sans-serif;background:var(--vert);color:#fff;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
 </style>
 <link rel="stylesheet" href="menu.css">
@@ -133,6 +136,7 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
       <button type="button">Les dernières nouvelles ?</button>
     </div>
     <form id="question"><input id="texte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button>Envoyer</button></form>
+    <a class="vers-claude" href="https://claude.ai/new" target="_blank" rel="noopener">✨ Demander à mon Claude <small>(sans frais en plus, dans mon abonnement)</small></a>
   </aside>
 </main>
 
