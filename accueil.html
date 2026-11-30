@@ -232,7 +232,21 @@ function repondreTout(question){
   const regles=q=>{ try{ return repondreTout(q); }catch(e){ console.error(e); return "Oups, je n'ai pas réussi. Essaie une autre question."; } };
   // Claude (clé API sur Vercel) si elle est branchée ; sinon l'assistant gratuit à règles
   let historique=[], attenteMdp=null, claudeAbsent=false;
+  // 1) le terminal maison (PC allumé, abonnement, gratuit) ; 2) la clé API ; 3) les règles
+  async function demanderTerminal(q){
+    try{
+      const t=await (await fetch("https://raw.githubusercontent.com/jouanyanou-png/meteo-monoblet/main/terminal.json?t="+Date.now(),{cache:"no-store"})).json();
+      if(!t.url||!t.url.startsWith("https://")) return null;
+      const ctl=new AbortController(); setTimeout(()=>ctl.abort(),90000);
+      const r=await fetch(t.url,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+        body:JSON.stringify({question:q,historique,mot_de_passe:localStorage.getItem("mdpClaude")||""})});
+      if(r.status===401) return {mdp:true};
+      const d=await r.json().catch(()=>({}));
+      return r.ok&&d.reponse?{texte:d.reponse}:null;
+    }catch(e){ return null; }
+  }
   async function demanderClaude(q){
+    const t=await demanderTerminal(q); if(t) return t;
     if(claudeAbsent) return null;
     const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({question:q,historique,mot_de_passe:localStorage.getItem("mdpClaude")||""})});
