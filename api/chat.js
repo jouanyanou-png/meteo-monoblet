@@ -1,7 +1,7 @@
 // Assistant du tableau de bord avec le vrai Claude (clé API, payé à la question).
 // Réglages sur Vercel (jamais dans le code) :
 //   ANTHROPIC_API_KEY       la clé API Claude
-//   ASSISTANT_MOT_DE_PASSE  le mot de passe à taper une fois sur le tableau de bord (le site est public)
+//   ASSISTANT_MOT_DE_PASSE  (facultatif) mot de passe à taper une fois ; sans lui, limiter la dépense sur la clé
 import Anthropic from "@anthropic-ai/sdk";
 import { toutLeContexte } from "./_contexte.js";
 
@@ -22,9 +22,9 @@ Comment répondre :
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ erreur: "POST seulement" });
   const attendu = process.env.ASSISTANT_MOT_DE_PASSE;
-  if (!process.env.ANTHROPIC_API_KEY || !attendu) return res.status(503).json({ erreur: "pas_branche" });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ erreur: "pas_branche" });
   const { question, historique, mot_de_passe } = req.body || {};
-  if (mot_de_passe !== attendu) return res.status(401).json({ erreur: "mot_de_passe" });
+  if (attendu && mot_de_passe !== attendu) return res.status(401).json({ erreur: "mot_de_passe" });
   if (typeof question !== "string" || !question.trim() || question.length > 600)
     return res.status(400).json({ erreur: "Question vide ou trop longue." });
 
