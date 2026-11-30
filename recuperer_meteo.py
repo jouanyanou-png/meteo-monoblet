@@ -41,6 +41,10 @@ def dir_en_degres(txt):
     return ROSE.index(t) * 22.5 if t in ROSE else None
 
 
+# du plus calme au plus fort, pour garder le ciel le plus marque sur 3h
+FORCE_CIEL = [0, 1, 2, 3, 45, 51, 61, 80, 63, 81, 65, 82, 71, 95]
+
+
 def code_ciel(txt):
     """Texte du ciel (n'importe quel site) -> code meteo commun pour l'icone."""
     t = (txt or "").lower()
@@ -62,8 +66,10 @@ def code_ciel(txt):
         return 45
     if "couvert" in t or "très nuageux" in t:
         return 3
-    if "peu nuageux" in t or "voilé" in t:
+    if "peu nuageu" in t or "voilé" in t:
         return 1
+    if "nuageux" in t and not re.search(r"partiel|assez|ciel", t):
+        return 3  # "Nuageux" tout court : plus de nuages que de soleil
     if "nuage" in t or "éclaircie" in t or "mitigé" in t or "partiel" in t:
         return 2
     if "soleil" in t or "ensoleill" in t or "clair" in t or "beau" in t:
@@ -352,6 +358,8 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
             p = exacts[t]
             ligne = {k: p[k] for k in ("temp", "dir", "moy", "raf", "hum", "ciel")}
             if p["pas"] == 1:
+                autour = [exacts[t + k * H]["ciel"] for k in (-1, 0, 1) if t + k * H in exacts]
+                ligne["ciel"] = max(autour, key=lambda c: (FORCE_CIEL.index(code_ciel(c)), c == p["ciel"]))
                 ligne["pluie"] = round(sum(exacts[t - k * H]["pluie"] for k in range(3) if t - k * H in exacts), 1)
                 ligne["estime"] = False
             else:
@@ -377,10 +385,18 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
                 ligne[k] = source.get(k)
             if ligne["pluie"] is None and source.get("pluie_jour") is not None:
                 ligne["pluie"] = round(source["pluie_jour"] / 8, 1)  # total du jour partage sur 8 lignes de 3h
-            # temperature : ligne droite entre les deux reperes autour
-            avant = [r for r in reperes if r[0] <= t]
-            apres = [r for r in reperes if r[0] > t]
-            if avant and apres and (apres[0][0] - avant[-1][0]) <= 30 * H:
+            # temperature : celle que le site affiche pour cette periode (matin, apres-midi...) ;
+            # sinon ligne droite entre les deux reperes autour
+            if source in periodes and source.get("temp") is not None:
+                ligne["temp"] = source["temp"]
+                ligne["estime"] = False
+                avant = apres = None
+            else:
+                avant = [r for r in reperes if r[0] <= t]
+                apres = [r for r in reperes if r[0] > t]
+            if avant is None:
+                pass
+            elif avant and apres and (apres[0][0] - avant[-1][0]) <= 30 * H:
                 (t0, v0), (t1, v1) = avant[-1], apres[0]
                 ligne["temp"] = round(v0 + (v1 - v0) * (t - t0) / (t1 - t0), 1)
             else:
