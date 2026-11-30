@@ -86,7 +86,7 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 #question{display:flex;gap:8px;padding:12px;border-top:1px solid var(--trait)}
 #question input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cfd8d2;border-radius:10px}
 #question input:focus{outline:none;border-color:var(--vert)}
-.vers-claude{display:block;margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:#e08a4b;color:#fff;font-weight:700;text-align:center;text-decoration:none}
+.vers-claude{display:block;width:calc(100% - 24px);border:0;cursor:pointer;font:inherit;margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:#e08a4b;color:#fff;font-weight:700;text-align:center;text-decoration:none}
 .vers-claude small{display:block;font-weight:400;font-size:13px;opacity:.95}
 .vers-claude:hover,.vers-claude:focus-visible{background:#c9733a;outline:none}
 #question button{font:600 17px system-ui,sans-serif;background:var(--vert);color:#fff;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
@@ -136,7 +136,7 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
       <button type="button">Les dernières nouvelles ?</button>
     </div>
     <form id="question"><input id="texte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button>Envoyer</button></form>
-    <a class="vers-claude" href="https://claude.ai/new" target="_blank" rel="noopener">✨ Demander à mon Claude <small>(sans frais en plus, dans mon abonnement)</small></a>
+    <button type="button" class="vers-claude" id="relancer">🔄 Relancer Claude <small>(si Claude ne répond plus)</small></button>
   </aside>
 </main>
 
@@ -264,7 +264,7 @@ function repondreTout(question){
       localStorage.setItem("mdpClaude",q); modeMdp(false); bulle("••••••","moi");
       const question=attenteMdp; attenteMdp=null; return repondre(question,true);
     }
-    bulle(q,"moi"); repondre(q,false);
+    bulle(q,"moi"); derniere=q; repondre(q,false);
   }
   async function repondre(q,apresMdp){
     const att=bulle("…","lui");
@@ -276,10 +276,23 @@ function repondreTout(question){
         attenteMdp=q; modeMdp(true); champ.focus(); return;
       }
       if(c){ att.textContent=c.texte; historique.push({role:"user",content:q},{role:"assistant",content:c.texte}); historique=historique.slice(-6); return; }
-      att.textContent="Claude n'est pas joignable pour le moment (ordinateur éteint et clé API pas branchée). Utilise le bouton orange en dessous.";
-    }catch(e){ console.error(e); att.textContent="Claude n'est pas joignable pour le moment (ordinateur éteint et clé API pas branchée). Utilise le bouton orange en dessous."; }
+      att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « Relancer Claude » en dessous.";
+    }catch(e){ console.error(e); att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « Relancer Claude » en dessous."; }
     fil.scrollTop=fil.scrollHeight;
   }
+  // Relancer : l'ordinateur se rebranche tout seul en moins d'une minute ; on réessaie pendant 2 minutes
+  let derniere="";
+  document.getElementById("relancer").onclick=async e=>{
+    const b=e.currentTarget; if(b.disabled) return; b.disabled=true;
+    const att=bulle("Je rebranche Claude… (jusqu'à 2 minutes)","lui");
+    for(let i=0;i<12;i++){
+      const r=await demanderTerminal(derniere||"Réponds juste : je suis là.");
+      if(r&&r.texte){ att.textContent=derniere?r.texte:"C'est bon, Claude est de retour. Pose ta question."; b.disabled=false; return; }
+      await new Promise(ok=>setTimeout(ok,10000));
+    }
+    att.textContent="Claude ne revient pas : l'ordinateur est sans doute éteint. Il faut l'allumer.";
+    b.disabled=false;
+  };
   document.getElementById("question").onsubmit=e=>{e.preventDefault(); demander(champ.value);};
   document.querySelectorAll("#idees button").forEach(b=>b.onclick=()=>demander(b.textContent));
 })();
