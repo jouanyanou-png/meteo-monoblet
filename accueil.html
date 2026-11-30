@@ -276,8 +276,8 @@ function repondreTout(question){
         attenteMdp=q; modeMdp(true); champ.focus(); return;
       }
       if(c){ att.textContent=c.texte; historique.push({role:"user",content:q},{role:"assistant",content:c.texte}); historique=historique.slice(-6); return; }
-      att.textContent=regles(q);
-    }catch(e){ console.error(e); att.textContent=regles(q); }
+      att.textContent="Claude n'est pas joignable pour le moment (ordinateur éteint et clé API pas branchée). Utilise le bouton orange en dessous.";
+    }catch(e){ console.error(e); att.textContent="Claude n'est pas joignable pour le moment (ordinateur éteint et clé API pas branchée). Utilise le bouton orange en dessous."; }
     fil.scrollTop=fil.scrollHeight;
   }
   document.getElementById("question").onsubmit=e=>{e.preventDefault(); demander(champ.value);};
