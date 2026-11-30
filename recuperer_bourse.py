@@ -41,6 +41,28 @@ def yahoo(symbole):
     return sortie
 
 
+def prix_du_jour(metal):
+    """Prix comptant (spot) en dollars l'once, milieu achat/vente, chez Swissquote."""
+    d = json.loads(lire(f"https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/{metal}/USD"))
+    p = d[0]["spreadProfilePrices"][0]
+    return (p["bid"] + p["ask"]) / 2, d[0]["ts"] // 1000
+
+
+def metal(symbole_yahoo, metal_spot):
+    """Prix du jour (spot) ; la courbe Yahoo (contrat a terme) est recalee dessus pour finir au prix du jour."""
+    s = yahoo(symbole_yahoo)
+    spot, heure = prix_du_jour(metal_spot)
+    k = spot / s["prix"]
+    for nom in ("an", "semaine"):
+        s[nom] = [[t, round(c * k, 4)] for t, c in s[nom]]
+        if s[nom] and heure > s[nom][-1][0]:
+            s[nom].append([heure, round(spot, 4)])
+    if s.get("veille"):
+        s["veille"] = round(s["veille"] * k, 4)
+    s["prix"], s["heure"], s["source"] = round(spot, 4), heure, "spot"
+    return s
+
+
 CRYPTOS = {"bitcoin": "BTC-EUR", "ripple": "XRP-EUR", "solana": "SOL-EUR", "dogecoin": "DOGE-EUR",
            "ethereum": "ETH-EUR", "usd-coin": "USDC-EUR"}
 
@@ -142,7 +164,7 @@ def main():
         avant = json.loads(t[t.index("=") + 1:].strip().rstrip(";"))
     except Exception:
         avant = {}
-    taches = [("djt", lambda: yahoo("DJT")), ("or", lambda: yahoo("GC=F")), ("argent", lambda: yahoo("SI=F")),
+    taches = [("djt", lambda: yahoo("DJT")), ("or", lambda: metal("GC=F", "XAU")), ("argent", lambda: metal("SI=F", "XAG")),
               ("eurusd", lambda: yahoo("EURUSD=X")), ("actus", actualites), ("actus_fr", actus_generales),
               ("cryptos", cryptos)]
     # veille Trump : une seule fois par jour, a partir de 8h00 (heure de Paris)

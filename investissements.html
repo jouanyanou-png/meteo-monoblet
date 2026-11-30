@@ -123,9 +123,9 @@ const ACTIFS=[
   {id:"djt",nom:"DJT",sous:"Trump Media & Technology Group (Nasdaq)",couleur:"var(--ligne)",enEuro:false,
     direct:"https://fr.finance.yahoo.com/quote/DJT/"},
   {id:"or",nom:"Or",sous:"prix de l'once (31,1 g), converti en euros",couleur:"var(--or)",enEuro:true,
-    direct:"https://fr.finance.yahoo.com/quote/GC%3DF/",autre:["https://or.fr/cours/or","or.fr"]},
+    direct:"https://fr.investing.com/currencies/xau-usd",site:"Investing",autre:["https://or.fr/cours/or","or.fr"]},
   {id:"argent",nom:"Argent",sous:"prix du kilo, converti en euros",couleur:"var(--argent)",enEuro:true,parKilo:true,
-    direct:"https://fr.finance.yahoo.com/quote/SI%3DF/",autre:["https://www.bdor.fr/cours-argent","bdor.fr"]},
+    direct:"https://fr.investing.com/currencies/xag-usd",site:"Investing",autre:["https://www.bdor.fr/cours-argent","bdor.fr"]},
 ];
 function valeur(A,p){ return (A.enEuro?p[1]/tauxA(p[0]):p[1])*(A.parKilo?ONCE_PAR_KG:1); }
 function carteCours(A){
@@ -143,8 +143,8 @@ function carteCours(A){
       <div class="${classeVar(varJour)}">${pct(varJour)} <span style="font-weight:400;color:var(--pale)">depuis hier</span></div></div></div>
     <div class="plages">${PLAGES.map(([k,l])=>`<button type="button" data-id="${A.id}" data-p="${k}" aria-pressed="${plageChoisie[A.id]===k}">${l}</button>`).join("")}</div>
     <div class="graph" id="g-${A.id}"></div>
-    <div class="direct"><a class="principal" href="${A.direct}" target="_blank" rel="noopener">⏱ Voir en direct, minute par minute (Yahoo Finance)</a>${A.autre?`<a class="autre" href="${A.autre[0]}" target="_blank" rel="noopener">Prix en comptoir sur ${A.autre[1]}</a>`:""}</div>
-    ${A.id!=="djt"?'<div class="note">Cours mondial (COMEX). Le prix d\'achat en comptoir (or.fr, bdor.fr) est un peu plus élevé.</div>':''}
+    <div class="direct"><a class="principal" href="${A.direct}" target="_blank" rel="noopener">⏱ Voir en direct, minute par minute (${A.site||"Yahoo Finance"})</a>${A.autre?`<a class="autre" href="${A.autre[0]}" target="_blank" rel="noopener">Prix en comptoir sur ${A.autre[1]}</a>`:""}</div>
+    ${A.id!=="djt"?'<div class="note">Prix du jour (cours comptant), mis à jour toutes les heures. Le prix d\'achat en comptoir (or.fr, bdor.fr) est un peu plus élevé.</div>':''}
   </div>`;
 }
 // courbe simple, un seul trait, avec curseur et bulle au survol
