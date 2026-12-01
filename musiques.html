@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes musiques</title>
+<style>
+:root{--fond:#f6f1ea;--carte:#fff;--encre:#1f2937;--doux:#4b5563;--pale:#6b7280;--trait:#e7e1d8;--vert:#1f2b25;--orange:#e08a4b;--orange-fonce:#b45f22;--ok:#047857;--ko:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{max-width:1100px;padding:24px 28px 80px}
+h1{margin:0 0 4px;font-size:32px}
+.intro{color:var(--doux);margin:0 0 20px}
+
+/* 1. Ajouter : une seule action, très visible */
+.ajout{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:18px 20px;margin-bottom:22px}
+.ajout label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
+.ajout .ligne{display:flex;gap:10px;flex-wrap:wrap}
+.ajout input{flex:1 1 320px;min-width:0;font:18px system-ui,sans-serif;padding:14px 16px;border:2px solid #cfc7bb;border-radius:12px;background:#fffdf9}
+.ajout input:focus{outline:3px solid var(--orange);border-color:var(--orange)}
+.btn{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;min-height:54px}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn-principal{background:var(--vert);color:#fff}
+.btn-principal:hover{background:#34463c}
+.btn-doux{background:#ece6dc;color:var(--encre)}
+.btn-doux:hover{background:#e2d9cb}
+.btn[disabled]{opacity:.55;cursor:wait}
+.aide{color:var(--pale);font-size:16px;margin:10px 0 0}
+.message{margin:12px 0 0;font-weight:600;min-height:1.5em}
+.message.ok{color:var(--ok)} .message.ko{color:var(--ko)}
+
+/* 2. Lecteur : grand, en haut, avec 3 boutons seulement */
+.lecteur{display:none;background:var(--vert);border-radius:18px;padding:16px;margin-bottom:22px;color:#fff}
+.lecteur.actif{display:block}
+.ecran{position:relative;aspect-ratio:16/9;max-height:62vh;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}
+.ecran iframe,.ecran #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.encours{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.encours .titre{flex:1 1 260px;font-size:20px;font-weight:700;line-height:1.3}
+.encours .titre small{display:block;font-weight:400;font-size:15px;color:#c8d6cd;margin-top:2px}
+.commandes{display:flex;gap:10px}
+.commandes button{width:64px;height:64px;border-radius:50%;border:0;background:#34463c;color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.commandes button.grand{width:76px;height:76px;background:var(--orange);font-size:30px}
+.commandes button:hover{filter:brightness(1.15)}
+.commandes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* 3. La liste : grandes cartes, une image, un titre */
+.entete-liste{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.entete-liste h2{margin:0;font-size:22px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.carte{background:var(--carte);border:2px solid var(--trait);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.carte.joue{border-color:var(--orange);box-shadow:0 0 0 3px #e08a4b55}
+.carte .jouer{all:unset;cursor:pointer;display:block}
+.carte .jouer:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.vignette{position:relative;aspect-ratio:16/9;background:#e2e8f0 center/cover no-repeat}
+.vignette::after{content:"▶";position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#000a;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:4px;opacity:.85;transition:opacity .15s}
+.carte .jouer:hover .vignette::after{background:var(--orange);opacity:1}
+.carte.joue .vignette::after{content:"♪";padding-left:0;background:var(--orange)}
+.carte .texte{padding:12px 14px 4px}
+.carte h3{margin:0;font-size:18px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carte .auteur{color:var(--pale);font-size:15px;margin-top:2px}
+.carte .retirer{background:none;border:0;color:var(--pale);font:15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer}
+.carte .retirer:hover,.carte .retirer:focus-visible{color:var(--ko);background:#fbeaea;outline:none}
+.dossiers{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.dossiers button{font:600 18px system-ui,sans-serif;padding:10px 18px;border-radius:12px;border:2px solid #d6cfc4;background:#fff;color:var(--encre);cursor:pointer;min-height:48px}
+.dossiers button:hover{border-color:var(--orange)}
+.dossiers button[aria-pressed=true]{background:var(--vert);color:#fff;border-color:var(--vert)}
+.dossiers button.nouveau{border-style:dashed;color:var(--doux)}
+.dossiers button small{font-weight:400;opacity:.75;margin-left:4px}
+.carte .bas{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 8px 14px}
+.carte select{font:15px system-ui,sans-serif;color:var(--doux);border:1px solid var(--trait);border-radius:8px;padding:6px 8px;background:#fffdf9;max-width:60%}
+.vide{background:var(--carte);border:2px dashed #cfc7bb;border-radius:16px;padding:30px;text-align:center;color:var(--doux)}
+
+/* Bandeau « annuler » après un retrait (pas de fenêtre qui bloque) */
+.annuler{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:14px;padding:12px 14px 12px 20px;display:none;align-items:center;gap:14px;box-shadow:0 8px 24px #0004;z-index:30;max-width:92vw}
+.annuler.vu{display:flex}
+.annuler button{background:var(--orange);color:#fff;border:0;border-radius:10px;font:700 17px system-ui,sans-serif;padding:10px 16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><a href="/musiques" aria-current="page"><span class="ico">🎵</span>Musiques</a><div class="rubrique">Système</div><a href="/connecteur"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
+
+<main class="page">
+  <h1>Mes musiques</h1>
+  <p class="intro">Clique sur une musique pour l'écouter. Les suivantes s'enchaînent toutes seules.</p>
+
+  <section class="lecteur" id="lecteur" aria-label="Musique en cours">
+    <div class="ecran"><div id="yt"></div></div>
+    <div class="encours">
+      <div class="titre" id="titreEnCours"></div>
+      <div class="commandes">
+        <button type="button" id="prec" title="Musique d'avant" aria-label="Musique d'avant">⏮</button>
+        <button type="button" id="pause" class="grand" title="Pause" aria-label="Pause">⏸</button>
+        <button type="button" id="suiv" title="Musique suivante" aria-label="Musique suivante">⏭</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="dossiers" id="dossiers" aria-label="Mes dossiers"></div>
+
+  <form class="ajout" id="formAjout" autocomplete="off">
+    <label for="lien" id="labelAjout">➕ Ajouter une musique</label>
+    <div class="ligne">
+      <input id="lien" type="text" inputmode="url" placeholder="Colle ici le lien YouTube">
+      <button type="button" class="btn btn-doux" id="coller">📋 Coller</button>
+      <button type="submit" class="btn btn-principal" id="ajouter">Ajouter</button>
+    </div>
+    <p class="aide">Sur YouTube : bouton « Partager », puis « Copier le lien ». Reviens ici et appuie sur « Coller ».</p>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="entete-liste">
+    <h2 id="compte">Ma liste</h2>
+    <button type="button" class="btn btn-principal" id="toutLire" hidden>▶ Tout écouter</button>
+  </div>
+  <ul class="grille" id="liste"><li class="vide">Chargement…</li></ul>
+</main>
+
+<div class="annuler" id="annuler" role="status" aria-live="polite"><span id="annulerTexte"></span><button type="button" id="annulerBtn">Annuler</button></div>
+
+<script>
+const echap=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DE_BASE=["Chorale","Guitare","Musique"];
+let dossier=localStorage.getItem("dossierMusique")||"Tout", ajoutes=[];
+let musiques=[], tous=[], enCours=-1, lecteur=null, lecteurPret=false, enPause=false;
+const $=id=>document.getElementById(id);
+
+// ---------- échanges avec le serveur ----------
+async function serveur(corps){
+  const r=await fetch("/api/musiques",corps?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)}:{cache:"no-store"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.erreur||"La liste n'a pas pu être lue. Réessaie dans un moment.");
+  return d;
+}
+function message(txt,genre){ const m=$("message"); m.textContent=txt; m.className="message "+(genre||""); }
+
+// ---------- affichage de la liste ----------
+function nomsDossiers(){
+  const L=[...DE_BASE]; for(const m of tous){ const d=m.dossier||"Musique"; if(!L.includes(d)) L.push(d); }
+  for(const d of ajoutes) if(!L.includes(d)) L.push(d);
+  return L;
+}
+function afficher(){
+  const idJoue0=enCours>=0&&musiques[enCours]?musiques[enCours].id:null;
+  const noms=nomsDossiers(); if(dossier!=="Tout"&&!noms.includes(dossier)) dossier="Tout";
+  musiques=dossier==="Tout"?tous:tous.filter(m=>(m.dossier||"Musique")===dossier);
+  enCours=idJoue0?musiques.findIndex(m=>m.id===idJoue0):-1;
+  const compte=d=>tous.filter(m=>(m.dossier||"Musique")===d).length;
+  $("dossiers").innerHTML=[["Tout",tous.length],...noms.map(d=>[d,compte(d)])].map(([d,c])=>
+    `<button type="button" data-d="${echap(d)}" aria-pressed="${d===dossier}">${d==="Tout"?"🎶 Tout":"📁 "+echap(d)}<small>${c}</small></button>`).join("")
+    +'<button type="button" class="nouveau" id="nouveauDossier">➕ Nouveau dossier</button>';
+  $("labelAjout").textContent=dossier==="Tout"?"➕ Ajouter une musique":`➕ Ajouter une musique dans « ${dossier} »`;
+  const n=musiques.length;
+  $("compte").textContent=(dossier==="Tout"?"Toutes mes musiques":dossier)+(n?` · ${n} musique${n>1?"s":""}`:"");
+  $("toutLire").hidden=!n;
+  const idJoue=enCours>=0&&musiques[enCours]?musiques[enCours].id:null;
+  $("liste").innerHTML=n?musiques.map((m,i)=>`
+    <li class="carte${m.id===idJoue?" joue":""}">
+      <button type="button" class="jouer" data-i="${i}" aria-label="Écouter ${echap(m.titre)}">
+        <div class="vignette" style="background-image:url('https://i.ytimg.com/vi/${m.id}/hqdefault.jpg')"></div>
+        <div class="texte"><h3>${echap(m.titre)}</h3><div class="auteur">${echap(m.auteur)}</div></div>
+      </button>
+      <div class="bas"><select data-i="${i}" aria-label="Dossier de cette musique">${nomsDossiers().map(d=>`<option${d===(m.dossier||"Musique")?" selected":""}>${echap(d)}</option>`).join("")}</select>
+      <button type="button" class="retirer" data-i="${i}">Retirer</button></div>
+    </li>`).join("")
+    :`<li class="vide">${dossier==="Tout"?"Ta liste est vide pour l'instant.":"Ce dossier est vide pour l'instant."}<br>Colle un lien YouTube juste au-dessus pour ajouter une musique.</li>`;
+}
+
+// ---------- lecteur YouTube ----------
+const api=document.createElement("script"); api.src="https://www.youtube.com/iframe_api"; document.head.appendChild(api);
+window.onYouTubeIframeAPIReady=()=>{ lecteurPret=true; };
+function jouer(i){
+  if(!musiques.length) return;
+  enCours=(i+musiques.length)%musiques.length;
+  const m=musiques[enCours];
+  $("lecteur").classList.add("actif");
+  $("titreEnCours").innerHTML=`${echap(m.titre)}<small>${echap(m.auteur)}</small>`;
+  enPause=false; majPause();
+  if(lecteur&&lecteur.loadVideoById){ lecteur.loadVideoById(m.id); }
+  else if(lecteurPret){
+    lecteur=new YT.Player("yt",{videoId:m.id,host:"https://www.youtube-nocookie.com",
+      playerVars:{autoplay:1,rel:0,playsinline:1},
+      events:{
+        onReady:e=>{e.target.unMute(); e.target.setVolume(100); e.target.playVideo();},
+        onStateChange:e=>{
+          if(e.data===YT.PlayerState.ENDED) jouer(enCours+1);          // la suivante s'enchaîne
+          if(e.data===YT.PlayerState.PAUSED){enPause=true; majPause();}
+          if(e.data===YT.PlayerState.PLAYING){enPause=false; majPause();}
+        },
+        onError:()=>setTimeout(()=>jouer(enCours+1),1500)               // vidéo bloquée : on passe
+      }});
+  } else { // l'outil YouTube n'est pas encore chargé : lecteur simple
+    $("yt").outerHTML=`<iframe id="yt" src="https://www.youtube-nocookie.com/embed/${m.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+  }
+  afficher();
+  $("lecteur").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+function majPause(){ const b=$("pause"); b.textContent=enPause?"▶":"⏸"; b.title=b.ariaLabel=enPause?"Reprendre":"Pause"; b.setAttribute("aria-label",b.title); }
+$("pause").onclick=()=>{ if(!lecteur||!lecteur.getPlayerState) return; enPause?lecteur.playVideo():lecteur.pauseVideo(); };
+$("suiv").onclick=()=>jouer(enCours+1);
+$("prec").onclick=()=>jouer(enCours-1);
+$("toutLire").onclick=()=>jouer(0);
+
+$("dossiers").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="nouveauDossier") return nouveauDossier();
+  if(b.id==="okDossier") return;
+  dossier=b.dataset.d; localStorage.setItem("dossierMusique",dossier); afficher();
+};
+function nouveauDossier(){
+  // petite case dans la page (pas de fenêtre qui bloque)
+  $("nouveauDossier").outerHTML='<span><input id="nomDossier" maxlength="40" placeholder="Nom du dossier (ex. un chanteur)" style="font:18px system-ui;padding:10px 12px;border:2px solid #e08a4b;border-radius:12px"> <button type="button" id="okDossier" class="btn btn-principal" style="min-height:48px;padding:10px 16px">Créer</button></span>';
+  const champ=$("nomDossier"); champ.focus();
+  const ok=()=>{ const n=champ.value.trim().slice(0,40); if(n&&n!=="Tout"){ ajoutes.push(n); dossier=n; localStorage.setItem("dossierMusique",n); } afficher(); };
+  $("okDossier").onclick=ok; champ.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault(); ok();} if(e.key==="Escape") afficher(); };
+}
+$("liste").onchange=async e=>{
+  const sel=e.target.closest("select"); if(!sel) return;
+  const m=musiques[+sel.dataset.i]; if(!m) return;
+  try{ const d=await serveur({action:"deplacer",id:m.id,dossier:sel.value}); tous=d.musiques; afficher(); message(`✔ Rangée dans « ${sel.value} ».`,"ok"); }
+  catch(err){ message(err.message,"ko"); }
+};
+
+// ---------- ajouter ----------
+$("coller").onclick=async()=>{
+  try{ const t=await navigator.clipboard.readText(); $("lien").value=t.trim(); if(t.trim()) $("formAjout").requestSubmit(); }
+  catch(e){ $("lien").focus(); message("Clique dans la case, puis fais Ctrl + V pour coller.",""); }
+};
+$("formAjout").onsubmit=async e=>{
+  e.preventDefault();
+  const lien=$("lien").value.trim(); if(!lien){ message("Colle d'abord un lien YouTube dans la case.","ko"); $("lien").focus(); return; }
+  const b=$("ajouter"); b.disabled=true; message("J'ajoute la musique…","");
+  try{
+    const d=await serveur({action:"ajouter",lien,dossier:dossier==="Tout"?"Musique":dossier});
+    tous=d.musiques; afficher(); $("lien").value="";
+    const m=tous.find(x=>x.id===d.ajoutee);
+    message(d.deja?"Cette musique est déjà dans ta liste.":`✔ « ${m?m.titre:"La musique"} » est ajoutée.`,"ok");
+  }catch(err){ message(err.message,"ko"); }
+  b.disabled=false;
+};
+
+// ---------- retirer, avec « Annuler » ----------
+let minuterie=null, retiree=null;
+$("liste").onclick=async e=>{
+  const j=e.target.closest(".jouer"); if(j) return jouer(+j.dataset.i);
+  const r=e.target.closest(".retirer"); if(!r) return;
+  const m=musiques[+r.dataset.i]; if(!m) return;
+  const position=tous.findIndex(x=>x.id===m.id);
+  tous=tous.filter(x=>x.id!==m.id); afficher();
+  retiree={musique:m,position};
+  $("annulerTexte").textContent=`« ${m.titre.slice(0,50)} » est retirée.`; $("annuler").classList.add("vu");
+  clearTimeout(minuterie); minuterie=setTimeout(()=>$("annuler").classList.remove("vu"),8000);
+  try{ await serveur({action:"retirer",id:m.id}); }catch(err){ message(err.message,"ko"); charger(); }
+};
+$("annulerBtn").onclick=async()=>{
+  $("annuler").classList.remove("vu"); if(!retiree) return;
+  const {musique,position}=retiree; retiree=null;
+  try{ const d=await serveur({action:"remettre",musique,position}); tous=d.musiques; afficher(); }
+  catch(err){ message(err.message,"ko"); }
+};
+
+async function charger(){
+  try{ tous=(await serveur()).musiques||[]; afficher(); }
+  catch(err){ $("liste").innerHTML=`<li class="vide">${echap(err.message)}</li>`; }
+}
+charger();
+</script>
+</body>
+</html>
