@@ -22,7 +22,7 @@ const r1=x=>Math.round(x);
 // (dessins à nous, pas leurs images). Mêmes icônes jour et nuit.
 const DEFS_ICONES=``;
 function icone(code,heure){
-  const soleil=(x,y,r,coul="#ffcc00",trait="none",rayons=true)=>`<g stroke="${coul}" stroke-width="2.4" stroke-linecap="butt">${(rayons?[0,45,90,135,180,225,270,315]:[]).map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(x+c*(r+2)).toFixed(1)}" y1="${(y+s*(r+2)).toFixed(1)}" x2="${(x+c*(r+5)).toFixed(1)}" y2="${(y+s*(r+5)).toFixed(1)}"/>`}).join("")}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${coul}" stroke="${trait}" stroke-width="1.4"/>`;
+  const soleil=(x,y,r,coul="#ffcc00",trait="#b37400",rayons=true)=>`<g stroke="${coul}" stroke-width="2.8" stroke-linecap="butt">${(rayons?[0,45,90,135,180,225,270,315]:[]).map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(x+c*(r+2)).toFixed(1)}" y1="${(y+s*(r+2)).toFixed(1)}" x2="${(x+c*(r+5)).toFixed(1)}" y2="${(y+s*(r+5)).toFixed(1)}"/>`}).join("")}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${coul}" stroke="${trait}" stroke-width="1.4"/>`;
   // nuage large, bosses en haut, base plate, gros contour noir
   const nuage=(dx,dy,sc,fond="#7b7f82")=>`<g transform="translate(${dx} ${dy}) scale(${sc})"><path d="M6 22 a4 4 0 0 1 0-8 a5 5 0 0 1 7-4 a6 6 0 0 1 10-1 a5 5 0 0 1 7 4 a4.5 4.5 0 0 1 2 9z" fill="${fond}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/></g>`;
   // pluie : traits noirs penchés sur 2 rangées décalées
@@ -31,8 +31,8 @@ function icone(code,heure){
   const eclair=`<path d="M20 18 l-4.5 6.5 h3.4 l-2.4 5.5 7-8 h-3.6 l2.6-4z" fill="#ffcc00" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>`;
   let d;
   if(code==0) d=soleil(18,15,7.5);
-  else if(code==1) d=soleil(20,14,7.5)+nuage(1,7,.5,"#e9ecef");
-  else if(code==2) d=soleil(10,9,8)+nuage(2,2,.95);
+  else if(code==1) d=soleil(21,13,8)+nuage(0,10,.5,"#ffffff");
+  else if(code==2) d=soleil(11,10,8.5)+nuage(6,6,.82);
   else if(code==3) d=nuage(0,0,1);
   else if(code==45||code==48) d=`<g fill="#9a9a9a"><rect x="13" y="6" width="9" height="3"/><rect x="5" y="11" width="11" height="3"/><rect x="19" y="10" width="12" height="3"/><rect x="9" y="16" width="20" height="3"/><rect x="5" y="21" width="12" height="3"/><rect x="21" y="21" width="9" height="3"/></g>`;
   else if(code>=51&&code<=57) d=nuage(0,-5,1)+pluie(2,20);
