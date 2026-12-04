@@ -24,13 +24,10 @@ const DEFS_ICONES=`<svg width="0" height="0" style="position:absolute" aria-hidd
 <linearGradient id="gNuageClair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3dc"/></linearGradient>
 <linearGradient id="gNuageGris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3aab1"/><stop offset="1" stop-color="#5a6269"/></linearGradient>
 <linearGradient id="gNuageSombre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa2aa"/><stop offset="1" stop-color="#4f5860"/></linearGradient>
-<radialGradient id="gLune" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#d9cf9e"/></radialGradient>
 </defs></svg>`;
 function icone(code,heure){
-  const nuit=heure<7||heure>=19;
   const soleil=(x,y,r)=>`<g stroke="#c96a00" stroke-width="2.2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${x+c*(r+2)}" y1="${y+s*(r+2)}" x2="${x+c*(r+5)}" y2="${y+s*(r+5)}"/>`}).join("")}</g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gSoleil)" stroke="#8a4b00" stroke-width="1.2"/>`;
-  const lune=(x,y,r)=>`<path d="M${x+r*.3} ${y-r} a${r} ${r} 0 1 0 ${r*.75} ${r*1.55} a${r*.8} ${r*.8} 0 1 1 ${-r*.75} ${-r*1.55}z" fill="url(#gLune)" stroke="#5c5427" stroke-width="1.2"/>`;
-  const astre=(x,y,r)=>nuit?lune(x,y,r*1.15):soleil(x,y,r);
+  const astre=soleil; // mêmes icônes jour et nuit, comme Meteociel
   // nuage : 3 bosses + base plate, ombre douce dessous
   const nuage=(dx,dy,sc,g)=>`<g transform="translate(${dx} ${dy}) scale(${sc})"><path d="M7 21 h19 a5 5 0 0 0 .6-9.96 A7.5 7.5 0 0 0 12.4 9.3 A5.2 5.2 0 0 0 7 21z" fill="#000" opacity=".12" transform="translate(.8 1.2)"/><path d="M7 21 h19 a5 5 0 0 0 .6-9.96 A7.5 7.5 0 0 0 12.4 9.3 A5.2 5.2 0 0 0 7 21z" fill="url(#${g})" stroke="#1f262c" stroke-width="1.4"/></g>`;
   const gouttes=(n,y0)=>Array.from({length:n},(_,k)=>{const x=11+k*(16/Math.max(1,n-1||1));return `<line x1="${x+1.5}" y1="${y0}" x2="${x-1}" y2="${y0+5}" stroke="#003c9e" stroke-width="2.4" stroke-linecap="round"/>`}).join("");
