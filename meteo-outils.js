@@ -50,7 +50,7 @@ function icone(code,heure){
   else if(code==1) d=soleil(16,13,7)+nuage(12,10,.55,"gNuageClair");
   else if(code==2) d=soleil(13,12,7)+nuage(5,5,.82);
   else if(code==3) d=nuage(-4,-4,.75,"gNuageClair")+nuage(2,2,.95);
-  else if(code==45||code==48) d=`<g stroke="#8d939a" stroke-width="2.6" stroke-linecap="round"><line x1="8" y1="9" x2="28" y2="9"/><line x1="5" y1="14" x2="24" y2="14"/><line x1="11" y1="19" x2="31" y2="19"/><line x1="6" y1="24" x2="26" y2="24"/></g>`;
+  else if(code==45||code==48) d=soleil(18,12.5,5.8)+[[5,29,19.5],[9,32,24],[4,27,28]].map(([x1,x2,y])=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#4f555c" stroke-width="3.8" stroke-linecap="round"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#d3d7dc" stroke-width="2.2" stroke-linecap="round"/>`).join("");
   else if(code>=51&&code<=57) d=nuage(0,-5,1)+pluie(2,21);
   else if(code==61) d=nuage(0,-5,1)+pluie(2,21);
   else if(code==63) d=nuage(0,-5,1)+pluie(3,21);
