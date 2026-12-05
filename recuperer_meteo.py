@@ -70,7 +70,7 @@ def code_ciel(txt):
         return 1
     if "nuageux" in t and not re.search(r"partiel|assez|ciel", t):
         return 3  # "Nuageux" tout court : plus de nuages que de soleil
-    if "nuage" in t or "éclaircie" in t or "mitigé" in t or "partiel" in t:
+    if "nuage" in t or "éclaircie" in t or "eclaircie" in t or "mitigé" in t or "partiel" in t:
         return 2
     if "soleil" in t or "ensoleill" in t or "clair" in t or "beau" in t:
         return 0
@@ -257,6 +257,34 @@ def periodes_mf(s):
     return periodes
 
 
+def ciel_par_heure_mf(pg):
+    """Onglet « Par heure » : on clique chaque heure et on lit le nom du dessin affiché en grand.
+    (Les petits dessins sont peints dans une image, illisibles directement.)"""
+    heures = {}
+    try:
+        pg.click("#msc_ph")
+        pg.wait_for_timeout(2500)
+        d, avant = dt.date.today(), None
+        for it in pg.query_selector_all("#atmogramme_time_picker li.period_item.hour"):
+            m = re.search(r"(\d+)\s*H", it.inner_text())
+            if not m:
+                continue  # « En direct »
+            h = int(m.group(1))
+            if avant is not None and h < avant:
+                d += dt.timedelta(days=1)
+            avant = h
+            it.click(force=True)
+            pg.wait_for_timeout(250)
+            alts = pg.evaluate("[...document.querySelectorAll('#atmogramme img')].map(e=>e.alt).filter(a=>a && !a.startsWith('Vent'))")
+            if alts:
+                heures[a_heure(d, h)] = alts[0]
+        pg.click("#msc_today")
+        pg.wait_for_timeout(1500)
+    except Exception:
+        traceback.print_exc()
+    return heures
+
+
 def meteofrance():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -271,6 +299,7 @@ def meteofrance():
         except Exception:
             pass
         pg.evaluate("document.getElementById('didomi-host')?.remove(); document.body.style.overflow='auto'")
+        heures = ciel_par_heure_mf(pg)
         pg.click("#msc_tomorrow")
         pg.wait_for_timeout(2500)
         demain = pg.inner_html("#atmogramme_time_picker")
@@ -279,6 +308,12 @@ def meteofrance():
         quinze = pg.inner_html("#atmogramme_time_picker")
         b.close()
     periodes = {p["debut"]: p for p in periodes_mf(aujourdhui) + periodes_mf(demain)}
+    # dessin heure par heure (onglet « Par heure ») : prioritaire sur le résumé matin / après-midi...
+    par_heure = []
+    for t, ciel in heures.items():
+        p6 = next((p for p in periodes.values() if p["debut"] <= t < p["fin"]), None)
+        if p6:
+            par_heure.append(dict(p6, debut=t, fin=t + H, ciel=ciel))
     jours = []
     for it in re.findall(r'<li class="period_item[^"]*"[^>]*>(.*?)</li>', quinze, re.S):
         per = re.search(r'<div class="period upper">(.*?)</div>', it, re.S)
@@ -297,7 +332,7 @@ def meteofrance():
             "moy": float(moy.group(1)) if moy else None, "raf": float(raf.group(1)) if raf else None,
             "ciel": ciel.group(1) if ciel else "",
         })
-    return {"periodes": sorted(periodes.values(), key=lambda p: p["debut"]), "jours": jours}
+    return {"periodes": par_heure + sorted(periodes.values(), key=lambda p: p["debut"]), "jours": jours}
 
 
 # ---------------------------------------------------------- Meteo Languedoc
