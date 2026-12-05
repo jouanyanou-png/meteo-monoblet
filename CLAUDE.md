@@ -1,4 +1,4 @@
-# 03-meteo-maman
+# 03-tableau-de-bord-maman
 
 ## Le projet
 - But : le tableau de bord de la mère de Yanou, qui gère la maison. Méthode : de petites briques, elle les teste, on garde celles qui lui font gagner du temps.
@@ -10,6 +10,7 @@
 - `/meteo` meteo.html : 4 tableaux (Meteociel, Météo-France, Météo Agricole, Météo Languedoc) en pas de 3 h, recherche d'un autre lieu (Open-Meteo). Données : recuperer_meteo.py → donnees.js.
 - `/investissements` : recuperer_bourse.py → bourse.js (prix du jour or/argent via Swissquote, DJT Yahoo, actus Trump) ; cryptos en direct (CoinGecko). Afficher les cours seulement, jamais de conseil.
 - `/musiques` : liens YouTube lus dans la page, rangés en dossiers ; liste dans musiques.json via l'API GitHub (variable Vercel GITHUB_TOKEN).
+- `/fil` fil.html + api/fil.js : « Mes chaînes », fil Telegram trié et résumé par Claude, lu dans le dépôt PRIVÉ github.com/jouanyanou-png/fil-maman (code dans le sous-dossier fil-maman/, ignoré par le dépôt public). Fermée jusqu'au jour J : voir PLAN-fil-telegram.md.
 - Assistant : passe par le PC de Yanou (projet terminal-maison, encore dans OneDrive/Projet IA), marche seulement PC allumé, sans le contexte perso de Yanou.
 
 ## Comment ça tourne
