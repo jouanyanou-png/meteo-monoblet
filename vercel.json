@@ -5,7 +5,8 @@
     { "source": "/investissements", "destination": "/investissements.html" },
     { "source": "/actualites", "destination": "/actualites.html" },
     { "source": "/connecteur", "destination": "/connecteur.html" },
-    { "source": "/musiques", "destination": "/musiques.html" }
+    { "source": "/musiques", "destination": "/musiques.html" },
+    { "source": "/fil", "destination": "/fil.html" }
   ],
   "headers": [
     { "source": "/bourse.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mes chaînes</title>
+<style>
+:root{--fond:#f6f1ea;--carte:#fff;--encre:#1f2937;--doux:#4b5563;--pale:#6b7280;--trait:#e7e1d8;--vert:#1f2b25;--orange:#e08a4b;--ko:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{max-width:860px;padding:24px 28px 80px}
+h1{margin:0 0 4px;font-size:32px}
+.intro{color:var(--doux);margin:0 0 20px}
+.jour{font-size:22px;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--trait)}
+.msg{display:block;background:var(--carte);border:2px solid var(--trait);border-radius:16px;padding:16px 18px;margin-bottom:14px;color:inherit;text-decoration:none}
+.msg:hover,.msg:focus-visible{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px #e08a4b55}
+.haut{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.canal{font-weight:800;font-size:20px;color:var(--vert)}
+.heure{margin-left:auto;color:var(--pale);font-size:16px;white-space:nowrap}
+.auteur{color:var(--doux);font-size:16px;margin:-2px 0 8px}
+.texte{white-space:pre-wrap;overflow-wrap:anywhere}
+.texte.long{max-height:13.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
+.bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.media{background:#ece6dc;border-radius:10px;padding:3px 10px;font-size:15px}
+.aime{color:#b45f22;font-weight:700;font-size:15px}
+.ouvrir{margin-left:auto;font-weight:700;color:#1d6fa5}
+.code{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:20px;max-width:460px}
+.code label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
+.code input{width:100%;font:22px system-ui,sans-serif;padding:14px 16px;border:2px solid #cfc7bb;border-radius:12px;margin-bottom:12px}
+.code button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;padding:14px 22px;min-height:54px;background:var(--vert);color:#fff;cursor:pointer}
+.info{color:var(--doux);font-size:18px}
+.info.ko{color:var(--ko);font-weight:600}
+</style>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><a href="/musiques"><span class="ico">🎵</span>Musiques</a><a href="/fil" aria-current="page"><span class="ico">💬</span>Mes chaînes</a><div class="rubrique">Système</div><a href="/connecteur"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
+<main class="page">
+  <h1>Mes chaînes</h1>
+  <p class="intro">Les messages de tes chaînes Telegram, triés d'après tes j'aime. Touche un message pour l'ouvrir dans Telegram.</p>
+  <div id="contenu"><p class="info">Chargement…</p></div>
+</main>
+<script>
+const zone=document.getElementById("contenu");
+const echap=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MEDIA={photo:"📷 Photo",vidéo:"🎬 Vidéo",audio:"🔊 Audio",fichier:"📎 Fichier"};
+
+function nomJour(j){
+  const d=new Date(j+"T12:00:00"), auj=new Date(), hier=new Date(Date.now()-864e5);
+  const meme=(a,b)=>a.toDateString()===b.toDateString();
+  if(meme(d,auj)) return "Aujourd'hui";
+  if(meme(d,hier)) return "Hier";
+  const t=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  return t[0].toUpperCase()+t.slice(1);
+}
+
+function carte(m){
+  const heure=new Date(m.date).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
+  const auteur=m.auteur&&m.auteur!==m.canal?`<div class="auteur">✍️ ${echap(m.auteur)}</div>`:"";
+  const long=m.texte.length>600?" long":"";
+  return `<a class="msg" href="${echap(m.lien)}" target="_blank" rel="noopener">
+    <div class="haut"><span class="canal">${echap(m.canal)}</span><span class="heure">${heure}</span></div>${auteur}
+    <div class="texte${long}">${echap(m.texte)}</div>
+    <div class="bas">${m.media?`<span class="media">${MEDIA[m.media]||m.media}</span>`:""}${m.aime?'<span class="aime">❤️ Tu as aimé</span>':""}<span class="ouvrir">Ouvrir dans Telegram →</span></div></a>`;
+}
+
+function demanderCode(erreur){
+  zone.innerHTML=`<form class="code" id="f"><label for="c">🔒 Tape ton code (une seule fois)</label>
+    <input id="c" type="password" autocomplete="current-password"><button>Ouvrir</button>
+    ${erreur?'<p class="info ko">Ce code ne marche pas. Réessaie.</p>':""}</form>`;
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();localStorage.setItem("filCode",document.getElementById("c").value.trim());charger();};
+  document.getElementById("c").focus();
+}
+
+async function charger(){
+  const code=localStorage.getItem("filCode");
+  if(!code) return demanderCode(false);
+  let r;
+  try{ r=await fetch("/api/fil",{headers:{"x-code":code},cache:"no-store"}); }
+  catch{ zone.innerHTML='<p class="info ko">Pas de connexion internet.</p>'; return; }
+  if(r.status===401){ localStorage.removeItem("filCode"); return demanderCode(true); }
+  if(r.status===503){ zone.innerHTML='<p class="info">Cette page n\'est pas encore branchée.</p>'; return; }
+  if(!r.ok){ zone.innerHTML='<p class="info ko">Les messages n\'ont pas pu être lus. Réessaie dans un moment.</p>'; return; }
+  const d=await r.json();
+  if(!d.jours.length){ zone.innerHTML='<p class="info">Pas encore de message.</p>'; return; }
+  zone.innerHTML=d.jours.map(j=>`<h2 class="jour">${nomJour(j.jour)} · ${j.messages.length} messages</h2>${j.messages.map(carte).join("")}`).join("");
+}
+charger();
+</script>
+</body>
+</html>
