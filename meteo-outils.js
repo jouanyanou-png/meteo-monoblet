@@ -18,30 +18,43 @@ function meteo(c){
 }
 const r1=x=>Math.round(x);
 
-// Icônes météo dessinées, style « Meteociel » : à plat, soleil jaune pâle, nuages gris cerclés de noir
-// (dessins à nous, pas leurs images). Mêmes icônes jour et nuit.
-const DEFS_ICONES=``;
+// Icônes météo dessinées (style choisi par Yanou le 05/12/2026) : soleil à rayons en pointes,
+// nuage gris arrondi et brillant. Mêmes icônes jour et nuit.
+const DEFS_ICONES=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gSol" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffd000"/><stop offset="1" stop-color="#ff9500"/></radialGradient>
+<linearGradient id="gRayon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe03a"/><stop offset="1" stop-color="#ffbe00"/></linearGradient>
+<linearGradient id="gNuage" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="24"><stop offset="0" stop-color="#f1f2f3"/><stop offset=".5" stop-color="#b3b6ba"/><stop offset="1" stop-color="#6e737a"/></linearGradient>
+<linearGradient id="gNuageClair" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="24"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3c7cc"/></linearGradient>
+<linearGradient id="gNuageSombre" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="24"><stop offset="0" stop-color="#b9bcc0"/><stop offset=".5" stop-color="#7c8188"/><stop offset="1" stop-color="#454a51"/></linearGradient>
+</defs></svg>`;
 function icone(code,heure){
-  const soleil=(x,y,r,coul="#ffcc00",trait="#b37400",rayons=true)=>`<g stroke="${coul}" stroke-width="2.8" stroke-linecap="butt">${(rayons?[0,45,90,135,180,225,270,315]:[]).map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(x+c*(r+2)).toFixed(1)}" y1="${(y+s*(r+2)).toFixed(1)}" x2="${(x+c*(r+5)).toFixed(1)}" y2="${(y+s*(r+5)).toFixed(1)}"/>`}).join("")}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${coul}" stroke="${trait}" stroke-width="1.4"/>`;
-  // nuage large, bosses en haut, base plate, gros contour noir
-  const nuage=(dx,dy,sc,fond="#7b7f82")=>`<g transform="translate(${dx} ${dy}) scale(${sc})"><path d="M6 22 a4 4 0 0 1 0-8 a5 5 0 0 1 7-4 a6 6 0 0 1 10-1 a5 5 0 0 1 7 4 a4.5 4.5 0 0 1 2 9z" fill="${fond}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/></g>`;
-  // pluie : traits noirs penchés sur 2 rangées décalées
-  const pluie=(n,y0)=>Array.from({length:n},(_,k)=>{const x=8+k*(20/Math.max(1,n-1));return [[x,y0],[x-2.5,y0+4.5]].map(([a,b])=>`<line x1="${a+1.6}" y1="${b}" x2="${a-.4}" y2="${b+3.4}" stroke="#111" stroke-width="2" stroke-linecap="butt"/>`).join("")}).join("");
-  const flocons=y0=>[[9,y0],[18,y0+2.5],[27,y0]].map(([x,y])=>`<g stroke="#111" stroke-width="1.8"><line x1="${x-3.5}" y1="${y}" x2="${x+3.5}" y2="${y}"/><line x1="${x}" y1="${y-3.5}" x2="${x}" y2="${y+3.5}"/><line x1="${x-2.5}" y1="${y-2.5}" x2="${x+2.5}" y2="${y+2.5}"/><line x1="${x-2.5}" y1="${y+2.5}" x2="${x+2.5}" y2="${y-2.5}"/></g>`).join("");
-  const eclair=`<path d="M20 18 l-4.5 6.5 h3.4 l-2.4 5.5 7-8 h-3.6 l2.6-4z" fill="#ffcc00" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>`;
+  // soleil : disque dégradé avec reflet, liseré clair, 8 rayons en triangles arrondis
+  const soleil=(x,y,r)=>{
+    const rayons=[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),b=r+1.5,p=r+6,l=2.5;
+      const f=v=>v.toFixed(2);
+      return `<path d="M${f(x+c*b-s*l)} ${f(y+s*b+c*l)} L${f(x+c*p)} ${f(y+s*p)} L${f(x+c*b+s*l)} ${f(y+s*b-c*l)}z"/>`}).join("");
+    return `<g fill="url(#gRayon)" stroke="#f5b000" stroke-width=".8" stroke-linejoin="round">${rayons}</g><circle cx="${x}" cy="${y}" r="${r+.7}" fill="#fffbe2"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gSol)" stroke="#f08c00" stroke-width=".6"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.35}" ry="${r*.22}" fill="#fff" opacity=".55" transform="rotate(-30 ${x-r*.35} ${y-r*.4})"/>`;
+  };
+  // nuage : bosses rondes ; dessiné 2 fois (contour puis fond) pour n'avoir que le bord extérieur
+  const formeNuage=`<circle cx="10" cy="18" r="5"/><circle cx="16.5" cy="13" r="6.5"/><circle cx="24" cy="14" r="5.5"/><circle cx="28.5" cy="19" r="4.5"/><rect x="9" y="16" width="20" height="7.5" rx="3.5"/>`;
+  const nuage=(dx,dy,sc,g="gNuage")=>`<g transform="translate(${dx} ${dy}) scale(${sc})"><g fill="#5b6068" stroke="#5b6068" stroke-width="1.4">${formeNuage}</g><g fill="url(#${g})">${formeNuage}</g><ellipse cx="15" cy="11" rx="3.5" ry="1.6" fill="#fff" opacity=".6"/></g>`;
+  // pluie : gouttes bleues penchées
+  const pluie=(n,y0)=>Array.from({length:n},(_,k)=>{const x=9+k*(18/Math.max(1,n-1));return `<line x1="${x+1.4}" y1="${y0}" x2="${x-.6}" y2="${y0+4.5}" stroke="#1e6fd9" stroke-width="2.2" stroke-linecap="round"/>`}).join("");
+  const flocons=y0=>[[10,y0],[18,y0+2],[26,y0]].map(([x,y])=>`<g stroke="#2a6db3" stroke-width="1.6" stroke-linecap="round"><line x1="${x-3}" y1="${y}" x2="${x+3}" y2="${y}"/><line x1="${x-1.5}" y1="${y-2.6}" x2="${x+1.5}" y2="${y+2.6}"/><line x1="${x-1.5}" y1="${y+2.6}" x2="${x+1.5}" y2="${y-2.6}"/></g>`).join("");
+  const eclair=`<path d="M20 17 l-4.5 6.5 h3.4 l-2.4 5.5 7-8 h-3.6 l2.6-4z" fill="#ffd000" stroke="#d97a00" stroke-width="1" stroke-linejoin="round"/>`;
   let d;
   if(code==0) d=soleil(18,15,7.5);
-  else if(code==1) d=soleil(21,13,8)+nuage(0,10,.5,"#ffffff");
-  else if(code==2) d=soleil(11,10,8.5)+nuage(6,6,.82);
-  else if(code==3) d=nuage(0,0,1);
-  else if(code==45||code==48) d=`<g fill="#9a9a9a"><rect x="13" y="6" width="9" height="3"/><rect x="5" y="11" width="11" height="3"/><rect x="19" y="10" width="12" height="3"/><rect x="9" y="16" width="20" height="3"/><rect x="5" y="21" width="12" height="3"/><rect x="21" y="21" width="9" height="3"/></g>`;
-  else if(code>=51&&code<=57) d=nuage(0,-5,1)+pluie(2,20);
-  else if(code==61) d=nuage(0,-5,1)+pluie(2,20);
-  else if(code==63) d=nuage(0,-5,1)+pluie(3,20);
-  else if(code==65||code==66||code==67) d=nuage(0,-5,1,"#5c6063")+pluie(4,20);
-  else if(code>=80&&code<=82) d=soleil(26,9,6.5,"#f7a63a","#7a3d00",false)+nuage(-2,-4,.88)+pluie(code==80?2:code==81?3:4,19);
-  else if((code>=71&&code<=77)||code==85||code==86) d=nuage(0,-5,1,"#b8bbbe")+flocons(23);
-  else if(code>=95) d=nuage(0,-5,1,"#5c6063")+pluie(2,20).replace(/(<line[^>]*>){2}$/,"")+eclair;
+  else if(code==1) d=soleil(16,13,7)+nuage(12,10,.55,"gNuageClair");
+  else if(code==2) d=soleil(13,12,7)+nuage(5,5,.82);
+  else if(code==3) d=nuage(-4,-4,.75,"gNuageClair")+nuage(2,2,.95);
+  else if(code==45||code==48) d=`<g stroke="#8d939a" stroke-width="2.6" stroke-linecap="round"><line x1="8" y1="9" x2="28" y2="9"/><line x1="5" y1="14" x2="24" y2="14"/><line x1="11" y1="19" x2="31" y2="19"/><line x1="6" y1="24" x2="26" y2="24"/></g>`;
+  else if(code>=51&&code<=57) d=nuage(0,-5,1)+pluie(2,21);
+  else if(code==61) d=nuage(0,-5,1)+pluie(2,21);
+  else if(code==63) d=nuage(0,-5,1)+pluie(3,21);
+  else if(code==65||code==66||code==67) d=nuage(0,-5,1,"gNuageSombre")+pluie(4,21);
+  else if(code>=80&&code<=82) d=soleil(24,10,5.5)+nuage(-2,-4,.9,code==82?"gNuageSombre":"gNuage")+pluie(code==80?2:code==81?3:4,20);
+  else if((code>=71&&code<=77)||code==85||code==86) d=nuage(0,-5,1,"gNuageClair")+flocons(24);
+  else if(code>=95) d=nuage(0,-6,1,"gNuageSombre")+eclair;
   else d=nuage(0,0,1);
   const nom=meteo(code)[1];
   return `<svg width="34" height="28" viewBox="0 0 36 30" role="img" aria-label="${nom}"><title>${nom}</title>${d}</svg>`;
