@@ -4,7 +4,8 @@ function meteo(c){
   if(c==0) return ["☀️","Grand soleil"];
   if(c<=2) return ["🌤️","Plutôt beau"];
   if(c==3) return ["☁️","Gris"];
-  if(c==45||c==48) return ["🌫️","Brouillard"];
+  if(c==45) return ["🌫️","Brouillard"];
+  if(c==48) return ["🌫️","Ciel voilé"];
   if(c>=51&&c<=57) return ["🌦️","Bruine"];
   if(c==80) return ["🌦️","Averses"];
   if(c==61) return ["🌦️","Petite pluie"];

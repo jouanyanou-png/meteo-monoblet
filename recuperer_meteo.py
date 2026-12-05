@@ -42,7 +42,7 @@ def dir_en_degres(txt):
 
 
 # du plus calme au plus fort, pour garder le ciel le plus marque sur 3h
-FORCE_CIEL = [0, 1, 2, 3, 45, 51, 61, 80, 63, 81, 65, 82, 71, 95]
+FORCE_CIEL = [0, 1, 48, 2, 3, 45, 51, 61, 80, 63, 81, 65, 82, 71, 95]
 
 
 def code_ciel(txt):
@@ -66,7 +66,9 @@ def code_ciel(txt):
         return 45
     if "couvert" in t or "très nuageux" in t:
         return 3
-    if "peu nuageu" in t or "voilé" in t:
+    if "voilé" in t or "voile" in t:
+        return 48  # ciel voilé : même dessin que la brume (comme Meteociel)
+    if "peu nuageu" in t:
         return 1
     if "nuageux" in t and not re.search(r"partiel|assez|ciel", t):
         return 3  # "Nuageux" tout court : plus de nuages que de soleil
