@@ -29,7 +29,7 @@ const DEFS_ICONES=`<svg width="0" height="0" style="position:absolute" aria-hidd
 </defs></svg>`;
 function icone(code,heure){
   // beau temps : images fournies par Yanou (05/12/2026), dossier icones/
-  const img={0:"soleil",1:"soleil-nuage",2:"soleil-nuage",45:"soleil-brume",48:"soleil-brume"}[code];
+  const img={0:"soleil",1:"soleil-petit-nuage",2:"soleil-nuage",45:"soleil-brume",48:"soleil-brume"}[code];
   if(img){const nom=meteo(code)[1];return `<img src="/icones/${img}.png" width="34" height="28" style="object-fit:contain;vertical-align:middle" alt="${nom}" title="${nom}">`;}
   // soleil : disque dégradé avec reflet, liseré clair, 8 rayons en triangles arrondis
   const soleil=(x,y,r)=>{
