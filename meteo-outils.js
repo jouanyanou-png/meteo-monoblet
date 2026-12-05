@@ -28,6 +28,9 @@ const DEFS_ICONES=`<svg width="0" height="0" style="position:absolute" aria-hidd
 <linearGradient id="gNuageSombre" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="24"><stop offset="0" stop-color="#b9bcc0"/><stop offset=".5" stop-color="#7c8188"/><stop offset="1" stop-color="#454a51"/></linearGradient>
 </defs></svg>`;
 function icone(code,heure){
+  // beau temps : images fournies par Yanou (05/12/2026), dossier icones/
+  const img={0:"soleil",1:"soleil-nuage",2:"soleil-nuage"}[code];
+  if(img){const nom=meteo(code)[1];return `<img src="/icones/${img}.png" width="34" height="28" style="object-fit:contain;vertical-align:middle" alt="${nom}" title="${nom}">`;}
   // soleil : disque dégradé avec reflet, liseré clair, 8 rayons en triangles arrondis
   const soleil=(x,y,r)=>{
     const rayons=[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),b=r+1.5,p=r+6,l=2.5;
