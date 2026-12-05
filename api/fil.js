@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       .sort((a, b) => (b.note - a.note) || b.date.localeCompare(a.date))
       .slice(0, PAR_JOUR)
       .sort((a, b) => b.date.localeCompare(a.date))
-      .map(({ canal, auteur, date, texte, media, lien, aime }) => ({ canal, auteur, date, texte, media, lien, aime }));
+      .map(({ k, canal, auteur, date, texte, resume, media, lien, aime }) => ({ k, canal, auteur, date, texte, resume, media, lien, aime }));
     return { jour, messages: choisis };
   });
   return res.status(200).json({ maj: fil.maj, jours });

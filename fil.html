@@ -13,8 +13,19 @@ body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.5 system-ui,
 h1{margin:0 0 4px;font-size:32px}
 .intro{color:var(--doux);margin:0 0 20px}
 .jour{font-size:22px;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--trait)}
-.msg{display:block;background:var(--carte);border:2px solid var(--trait);border-radius:16px;padding:16px 18px;margin-bottom:14px;color:inherit;text-decoration:none}
-.msg:hover,.msg:focus-visible{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px #e08a4b55}
+.msg{background:var(--carte);border:2px solid var(--trait);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.msg.joue{border-color:var(--orange);box-shadow:0 0 0 3px #e08a4b55}
+.resume{list-style:none;margin:4px 0 0;padding:0}
+.resume li{padding:6px 10px;margin:0 -10px;border-radius:10px;font-size:19px;line-height:1.5}
+.resume li.lu{background:#fff4dc}
+.complet{margin-top:12px;padding-top:12px;border-top:2px dashed var(--trait)}
+.boutons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.boutons button,.boutons a{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.b-ecouter{background:var(--vert);color:#fff}
+.b-ecouter.joue{background:var(--orange);color:#1d1a14}
+.b-lire{background:#ece6dc;color:var(--encre)}
+.b-tg{background:#e3f0fa;color:#1d5f8f}
+.boutons :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .haut{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .canal{font-weight:800;font-size:20px;color:var(--vert)}
 .heure{margin-left:auto;color:var(--pale);font-size:16px;white-space:nowrap}
@@ -24,7 +35,6 @@ h1{margin:0 0 4px;font-size:32px}
 .bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .media{background:#ece6dc;border-radius:10px;padding:3px 10px;font-size:15px}
 .aime{color:#b45f22;font-weight:700;font-size:15px}
-.ouvrir{margin-left:auto;font-weight:700;color:#1d6fa5}
 .code{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:20px;max-width:460px}
 .code label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
 .code input{width:100%;font:22px system-ui,sans-serif;padding:14px 16px;border:2px solid #cfc7bb;border-radius:12px;margin-bottom:12px}
@@ -38,7 +48,7 @@ h1{margin:0 0 4px;font-size:32px}
 <nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><a href="/musiques"><span class="ico">🎵</span>Musiques</a><a href="/fil" aria-current="page"><span class="ico">💬</span>Mes chaînes</a><div class="rubrique">Système</div><a href="/connecteur"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
 <main class="page">
   <h1>Mes chaînes</h1>
-  <p class="intro">Les messages de tes chaînes Telegram, triés d'après tes j'aime. Touche un message pour l'ouvrir dans Telegram.</p>
+  <p class="intro">Les messages de tes chaînes Telegram, triés d'après tes j'aime et résumés par Claude. Touche « Écouter » pour entendre le résumé.</p>
   <div id="contenu"><p class="info">Chargement…</p></div>
 </main>
 <script>
@@ -55,15 +65,58 @@ function nomJour(j){
   return t[0].toUpperCase()+t.slice(1);
 }
 
+let MSG={}, ouverts={}, joue=null, voix=null;
+const phrases=r=>String(r||"").split(/\n+/).map(x=>x.replace(/^[\s\-•*\d.)]+/,"").trim()).filter(Boolean);
+function choisirVoix(){const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
+  voix=vs.find(v=>/Google/.test(v.name)&&/FR/i.test(v.lang))||vs.find(v=>/Denise|Henri|Hortense|Julie|Paul|Amélie|Thomas/.test(v.name))||vs.find(v=>/FR/i.test(v.lang))||vs[0]||null}
+if("speechSynthesis" in window){choisirVoix();speechSynthesis.onvoiceschanged=choisirVoix}
+
+function arreter(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  joue=null;
+  document.querySelectorAll(".resume li.lu").forEach(l=>l.classList.remove("lu"));
+  document.querySelectorAll(".msg.joue").forEach(c=>c.classList.remove("joue"));
+  document.querySelectorAll(".b-ecouter.joue").forEach(b=>{b.classList.remove("joue");b.textContent="🔊 Écouter";});
+}
+function ecouter(k){
+  if(!("speechSynthesis" in window)){alert("Cette tablette ne sait pas lire à voix haute.");return}
+  const etait=joue; arreter(); if(etait===k) return;
+  const m=MSG[k], ps=phrases(m.resume||m.texte), carteEl=document.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  const b=carteEl.querySelector(".b-ecouter");
+  joue=k; carteEl.classList.add("joue"); b.classList.add("joue"); b.textContent="⏹ Arrêter";
+  const dire=(t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(voix)u.voice=voix;u.rate=.95;
+    if(i!=null) u.onstart=()=>{const ls=document.querySelectorAll(`[data-k="${CSS.escape(k)}"] .resume li`);ls.forEach(l=>l.classList.remove("lu"));ls[i]?.classList.add("lu")};
+    if(i===ps.length-1) u.onend=()=>{if(joue===k)arreter()};
+    speechSynthesis.speak(u)};
+  dire(m.canal+".",null); ps.forEach(dire);
+}
+
 function carte(m){
+  MSG[m.k]=m;
   const heure=new Date(m.date).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
   const auteur=m.auteur&&m.auteur!==m.canal?`<div class="auteur">✍️ ${echap(m.auteur)}</div>`:"";
-  const long=m.texte.length>600?" long":"";
-  return `<a class="msg" href="${echap(m.lien)}" target="_blank" rel="noopener">
+  const ps=phrases(m.resume||m.texte), ouvert=ouverts[m.k];
+  return `<article class="msg${joue===m.k?" joue":""}" data-k="${echap(m.k)}">
     <div class="haut"><span class="canal">${echap(m.canal)}</span><span class="heure">${heure}</span></div>${auteur}
-    <div class="texte${long}">${echap(m.texte)}</div>
-    <div class="bas">${m.media?`<span class="media">${MEDIA[m.media]||m.media}</span>`:""}${m.aime?'<span class="aime">❤️ Tu as aimé</span>':""}<span class="ouvrir">Ouvrir dans Telegram →</span></div></a>`;
+    <ul class="resume">${ps.map(p=>`<li>${echap(p)}</li>`).join("")}</ul>
+    ${ouvert?`<div class="complet texte">${echap(m.texte)}</div>`:""}
+    <div class="bas">${m.media?`<span class="media">${MEDIA[m.media]||m.media}</span>`:""}${m.aime?'<span class="aime">❤️ Tu as aimé</span>':""}</div>
+    <div class="boutons">
+      <button type="button" class="b-ecouter${joue===m.k?" joue":""}" data-ecouter>${joue===m.k?"⏹ Arrêter":"🔊 Écouter"}</button>
+      <button type="button" class="b-lire" data-lire>${ouvert?"Cacher le message":"📖 Lire en entier"}</button>
+      <a class="b-tg" href="${echap(m.lien)}" target="_blank" rel="noopener">Ouvrir dans Telegram →</a>
+    </div></article>`;
 }
+
+let DONNEES=null;
+function afficher(){
+  zone.innerHTML=DONNEES.jours.map(j=>`<h2 class="jour">${nomJour(j.jour)} · ${j.messages.length} messages</h2>${j.messages.map(carte).join("")}`).join("");
+}
+zone.addEventListener("click",e=>{
+  const c=e.target.closest(".msg"); if(!c) return; const k=c.dataset.k;
+  if(e.target.closest("[data-ecouter]")) ecouter(k);
+  else if(e.target.closest("[data-lire]")){ouverts[k]=!ouverts[k]; const neuf=document.createElement("div"); neuf.innerHTML=carte(MSG[k]); c.replaceWith(neuf.firstElementChild);}
+});
 
 function demanderCode(erreur){
   zone.innerHTML=`<form class="code" id="f"><label for="c">🔒 Tape ton code (une seule fois)</label>
@@ -84,7 +137,7 @@ async function charger(){
   if(!r.ok){ zone.innerHTML='<p class="info ko">Les messages n\'ont pas pu être lus. Réessaie dans un moment.</p>'; return; }
   const d=await r.json();
   if(!d.jours.length){ zone.innerHTML='<p class="info">Pas encore de message.</p>'; return; }
-  zone.innerHTML=d.jours.map(j=>`<h2 class="jour">${nomJour(j.jour)} · ${j.messages.length} messages</h2>${j.messages.map(carte).join("")}`).join("");
+  DONNEES=d; afficher();
 }
 charger();
 </script>
