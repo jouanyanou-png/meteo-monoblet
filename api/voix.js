@@ -1,9 +1,9 @@
-// Voix naturelle Microsoft (Vivienne), comme le tableau de bord de Yanou : renvoie un MP3 du texte.
+// Voix naturelle Microsoft (Thierry) : renvoie un MP3 du texte.
 // Module msedge-tts : gratuit, non officiel (la voix « Lecture à voix haute » d'Edge). Si elle tombe,
 // la page se rabat sur la voix du navigateur.
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
-const VOIX = "fr-FR-VivienneMultilingualNeural";
+const VOIX = "fr-CA-ThierryNeural"; // voix choisie par Yanou (accent québécois)
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ erreur: "POST seulement" });

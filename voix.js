@@ -1,5 +1,5 @@
 // ---------- Voix : lit à voix haute les réponses de l'assistant ----------
-// Voix naturelle Microsoft (Vivienne) via /api/voix, comme le tableau de bord de Yanou ; sinon la voix du navigateur.
+// Voix naturelle Microsoft (Thierry) via /api/voix, comme le tableau de bord de Yanou ; sinon la voix du navigateur.
 // Sous chaque réponse : un bouton « 🔊 Écouter » (« ⏹ Arrêter » pendant la lecture). Une seule lecture à la fois.
 // Si la question a été posée au micro (dictee.js met form.dataset.parle="1"), la réponse est lue toute seule.
 (function(){
