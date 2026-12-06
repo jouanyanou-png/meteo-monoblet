@@ -197,7 +197,6 @@ function cours(){
 }
 function chiffres(){
   const lignes=[];
-  if(ici) lignes.push(`<a class="ch" href="/meteo"><span class="gauche">${iconeCours("Dehors")}<span><span class="nom">Dehors</span><br><span class="sous">${meteo(ici.code)[1]} · vent ${Math.round(ici.moy??0)} km/h</span></span></span><span class="val">${Math.round(ici.temp)} °C</span></a>`);
   cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span class="gauche">${iconeCours(c.nom)}<span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span></span><span class="val">${c.val}</span></a>`));
   if(window.BOURSE) lignes.push(`<div class="ch"><span class="sous">Cours lus à ${heureCourte(BOURSE.maj)}</span></div>`);
   document.getElementById("chiffres").innerHTML=lignes.join("")||'<div class="ch"><span class="err">Pas encore de chiffres.</span></div>';
