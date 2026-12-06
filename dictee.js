@@ -5,8 +5,7 @@
   if(!Reco) return; // navigateur sans dictée (ex. Firefox) : pas de bouton
 
   const css=document.createElement("style");
-  css.textContent=`form.avecMicro{flex-wrap:wrap}
-form .micro{order:-1;flex:1 0 100%;font:600 18px system-ui,sans-serif!important;background:#fff!important;color:#1f2937!important;border:2px solid #cbd5e1!important;border-radius:10px;padding:12px!important;cursor:pointer}
+  css.textContent=`form .micro{flex:none;width:50px;height:50px;padding:0!important;font-size:22px!important;background:#fff!important;color:#1f2937!important;border:2px solid #cbd5e1!important;border-radius:12px!important;cursor:pointer}
 form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;animation:microPulse 1.2s infinite}
 @keyframes microPulse{50%{opacity:.75}}`;
   document.head.appendChild(css);
@@ -15,15 +14,15 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
     const champ=form.querySelector("input"), envoyer=form.querySelector("button:not(.micro)");
     if(!champ||!envoyer) return;
     const bouton=document.createElement("button");
-    bouton.type="button"; bouton.className="micro"; bouton.textContent="🎤 Parler au lieu d'écrire";
+    bouton.type="button"; bouton.className="micro"; bouton.textContent="🎤"; bouton.title="Parler au lieu d'écrire";
     bouton.setAttribute("aria-label","Dire ma question à voix haute");
-    form.insertBefore(bouton,envoyer); form.classList.add("avecMicro");
+    form.insertBefore(bouton,envoyer);
 
     const indice=champ.placeholder;
     let reco=null, texte="", souci="";
 
     function fin(){
-      reco=null; bouton.classList.remove("ecoute"); bouton.textContent="🎤 Parler au lieu d'écrire";
+      reco=null; bouton.classList.remove("ecoute"); bouton.textContent="🎤"; bouton.title="Parler au lieu d'écrire";
       champ.placeholder=souci||indice;
       if(texte.trim()){ champ.value=texte.trim(); form.requestSubmit(); }
       texte=""; souci="";
@@ -33,7 +32,7 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
       if(reco){ reco.stop(); return; } // deuxième clic : on arrête et on envoie
       reco=new Reco(); reco.lang="fr-FR"; reco.interimResults=true; reco.continuous=false;
       texte=""; champ.value="";
-      bouton.classList.add("ecoute"); bouton.textContent="⏹ J'ai fini de parler"; champ.placeholder="Je t'écoute, parle…";
+      bouton.classList.add("ecoute"); bouton.textContent="⏹"; bouton.title="J'ai fini de parler"; champ.placeholder="Je t'écoute, parle…";
       reco.onresult=e=>{ texte=[...e.results].map(r=>r[0].transcript).join(""); champ.value=texte; };
       reco.onerror=e=>{
         texte=""; champ.value="";

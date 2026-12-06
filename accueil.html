@@ -80,16 +80,13 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 .bulle{max-width:92%;padding:10px 14px;border-radius:14px;white-space:pre-line;font-size:16px}
 .bulle.lui{background:#eef2ec;align-self:flex-start;border-bottom-left-radius:4px}
 .bulle.moi{background:var(--vert);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-#idees{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--trait)}
-#idees button{border:1px solid #cfd8d2;background:#fff;border-radius:16px;padding:6px 12px;font:15px system-ui,sans-serif;cursor:pointer;color:var(--encre)}
-#idees button:hover{border-color:var(--vert)}
 #question{display:flex;gap:8px;padding:12px;border-top:1px solid var(--trait)}
 #question input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cfd8d2;border-radius:10px}
 #question input:focus{outline:none;border-color:var(--vert)}
-.vers-claude{display:block;width:calc(100% - 24px);border:0;cursor:pointer;font:inherit;margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:#e08a4b;color:#fff;font-weight:700;text-align:center;text-decoration:none}
-.vers-claude small{display:block;font-weight:400;font-size:13px;opacity:.95}
+.vers-claude{margin-left:auto;flex:none;border:0;cursor:pointer;font:600 15px system-ui,sans-serif;padding:8px 12px;border-radius:10px;background:#e08a4b;color:#fff}
+.vers-claude:disabled{opacity:.6;cursor:wait}
 .vers-claude:hover,.vers-claude:focus-visible{background:#c9733a;outline:none}
-#question button{font:600 17px system-ui,sans-serif;background:var(--vert);color:#fff;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
+#question button{flex:none;width:50px;height:50px;font-size:22px;background:var(--vert);color:#fff;border:0;border-radius:12px;padding:0;cursor:pointer}
 </style>
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -127,16 +124,9 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 
   <!-- droite : l'assistant -->
   <aside class="carte assistant" aria-label="Poser une question">
-    <header><span class="pastille">💬</span><span><b>Mon assistant</b><small>Il lit la météo, les cours et les actualités</small></span></header>
+    <header><span class="pastille">💬</span><span><b>Mon assistant</b><small>Il lit la météo, les cours et les actualités</small></span><button type="button" class="vers-claude" id="relancer" title="Si Claude ne répond plus">🔄 Relancer</button></header>
     <div id="fil" aria-live="polite"><div class="bulle lui">Bonjour ! Pose-moi une question : le linge, la pluie, le jardin, l'or, les nouvelles…</div></div>
-    <div id="idees">
-      <button type="button">Je peux étendre le linge demain ?</button>
-      <button type="button">Il va pleuvoir ce week-end ?</button>
-      <button type="button">Où en est l'or ?</button>
-      <button type="button">Les dernières nouvelles ?</button>
-    </div>
-    <form id="question"><input id="texte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button>Envoyer</button></form>
-    <button type="button" class="vers-claude" id="relancer">🔄 Relancer Claude <small>(si Claude ne répond plus)</small></button>
+    <form id="question"><input id="texte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button aria-label="Envoyer" title="Envoyer">➤</button></form>
   </aside>
 </main>
 
@@ -277,8 +267,8 @@ function repondreTout(question){
         attenteMdp=q; modeMdp(true); champ.focus(); return;
       }
       if(c){ att.textContent=c.texte; historique.push({role:"user",content:q},{role:"assistant",content:c.texte}); historique=historique.slice(-6); return; }
-      att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « Relancer Claude » en dessous.";
-    }catch(e){ console.error(e); att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « Relancer Claude » en dessous."; }
+      att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « 🔄 Relancer » en haut.";
+    }catch(e){ console.error(e); att.textContent="Claude ne répond pas pour le moment. Appuie sur le bouton orange « 🔄 Relancer » en haut."; }
     fil.scrollTop=fil.scrollHeight;
   }
   // Relancer : l'ordinateur se rebranche tout seul en moins d'une minute ; on réessaie pendant 2 minutes
@@ -295,7 +285,6 @@ function repondreTout(question){
     b.disabled=false;
   };
   document.getElementById("question").onsubmit=e=>{e.preventDefault(); demander(champ.value);};
-  document.querySelectorAll("#idees button").forEach(b=>b.onclick=()=>demander(b.textContent));
 })();
 
 // ---------- Chiffres les plus récents (actualisés toutes les heures par le robot) ----------

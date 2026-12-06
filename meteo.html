@@ -314,24 +314,16 @@ afficher(); donneesEnLigne(); setInterval(()=>{const c=document.getElementById("
 .bulle.moi{align-self:flex-end;background:#2563eb;color:#fff}
 .bulle.lui{align-self:flex-start;background:#f1f5f9}
 .bulle.attente{color:#6b7280;font-style:italic}
-#chatIdees{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
-#chatIdees button{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:6px 12px;font:15px system-ui,sans-serif;cursor:pointer;color:#1f2937}
 #chat form{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e7eb}
-#chat input{flex:1;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px}
+#chat input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px}
 #chat input:focus{outline:none;border-color:#2563eb}
-#chat form button{font:600 17px system-ui,sans-serif;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
+#chat form button{flex:none;width:50px;height:50px;font-size:22px;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:0;cursor:pointer}
 </style>
 <button id="chatBouton" type="button">💬 Poser une question</button>
 <div id="chat" role="dialog" aria-label="Poser une question sur la météo">
   <header>Une question sur la météo ?<button type="button" id="chatFermer" aria-label="Fermer">×</button></header>
   <div id="chatFil"><div class="bulle lui">Bonjour ! Pose-moi ta question (linge, pluie, gel, vent, jardin…), je regarde les 4 météos pour toi.</div></div>
-  <div id="chatIdees">
-    <button type="button">Je peux étendre le linge demain ?</button>
-    <button type="button">Il va geler cette semaine ?</button>
-    <button type="button">Quel jour pour jardiner ?</button>
-    <button type="button">Pourquoi les sites ne sont pas d'accord ?</button>
-  </div>
-  <form id="chatForm"><input id="chatTexte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…"><button>Envoyer</button></form>
+  <form id="chatForm"><input id="chatTexte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button aria-label="Envoyer" title="Envoyer">➤</button></form>
 </div>
 <script>
 (function(){
@@ -342,7 +334,6 @@ afficher(); donneesEnLigne(); setInterval(()=>{const c=document.getElementById("
   const bulle=(txt,qui)=>{const b=document.createElement("div"); b.className="bulle "+qui; b.textContent=txt; fil.appendChild(b); fil.scrollTop=fil.scrollHeight; return b;};
   async function demander(q){
     q=q.trim(); if(!q) return;
-    document.getElementById("chatIdees").style.display="none";
     bulle(q,"moi"); champ.value="";
     const attente=bulle("Je regarde les 4 météos…","lui attente");
     await new Promise(ok=>setTimeout(ok,400));
@@ -351,7 +342,6 @@ afficher(); donneesEnLigne(); setInterval(()=>{const c=document.getElementById("
     fil.scrollTop=fil.scrollHeight;
   }
   document.getElementById("chatForm").onsubmit=e=>{e.preventDefault(); demander(champ.value);};
-  document.querySelectorAll("#chatIdees button").forEach(b=>b.onclick=()=>demander(b.textContent));
 })();
 </script>
 </body>
