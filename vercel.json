@@ -14,6 +14,7 @@
     { "source": "/meteo-outils.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/assistant.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/dictee.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/voix.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/menu.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/menu.css", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]

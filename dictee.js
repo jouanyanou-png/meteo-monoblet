@@ -57,7 +57,7 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
 
     bouton.onclick=()=>{
       if(actif){ actif=false; if(reco) reco.stop(); return; } // ⏹ : on coupe, le texte reste dans le champ
-      actif=true; base=champ.value.trim();
+      actif=true; base=champ.value.trim(); form.dataset.parle="1"; // voix.js lira la réponse
       bouton.classList.add("ecoute"); bouton.textContent="⏹"; bouton.title="Couper le micro"; champ.placeholder="Je t'écoute, parle… puis appuie sur ➤";
       try{ ecouter(); }catch(err){ arreter(); }
     };
