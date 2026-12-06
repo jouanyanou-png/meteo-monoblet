@@ -179,7 +179,7 @@ const ICONES={
   Bitcoin:{fond:"#fdebd3",svg:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#f7931a"/><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/><text x="20" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="#fff" transform="rotate(12 20 20)">₿</text></svg>`},
   Dehors:{fond:"#fde8e8",svg:`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="16" y="4" width="8" height="24" rx="4" fill="#fff" stroke="#64748b" stroke-width="1.6"/><rect x="18.5" y="12" width="3" height="16" rx="1.5" fill="#ef4444"/><circle cx="20" cy="30" r="6" fill="#ef4444" stroke="#64748b" stroke-width="1.6"/><path d="M26 9 H30 M26 14 H29 M26 19 H30" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/></svg>`},
 };
-const icone=nom=>{ const i=ICONES[nom]; return i?`<span class="ico" style="background:${i.fond}">${i.svg}</span>`:""; };
+const iconeCours=nom=>{ const i=ICONES[nom]; return i?`<span class="ico" style="background:${i.fond}">${i.svg}</span>`:""; };
 
 // ---------- Les chiffres : température, or, argent, DJT, Bitcoin (affichage des cours seulement) ----------
 const ONCE_PAR_KG=32.1507;
@@ -197,8 +197,8 @@ function cours(){
 }
 function chiffres(){
   const lignes=[];
-  if(ici) lignes.push(`<a class="ch" href="/meteo"><span class="gauche">${icone("Dehors")}<span><span class="nom">Dehors</span><br><span class="sous">${meteo(ici.code)[1]} · vent ${Math.round(ici.moy??0)} km/h</span></span></span><span class="val">${Math.round(ici.temp)} °C</span></a>`);
-  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span class="gauche">${icone(c.nom)}<span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span></span><span class="val">${c.val}</span></a>`));
+  if(ici) lignes.push(`<a class="ch" href="/meteo"><span class="gauche">${iconeCours("Dehors")}<span><span class="nom">Dehors</span><br><span class="sous">${meteo(ici.code)[1]} · vent ${Math.round(ici.moy??0)} km/h</span></span></span><span class="val">${Math.round(ici.temp)} °C</span></a>`);
+  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span class="gauche">${iconeCours(c.nom)}<span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span></span><span class="val">${c.val}</span></a>`));
   if(window.BOURSE) lignes.push(`<div class="ch"><span class="sous">Cours lus à ${heureCourte(BOURSE.maj)}</span></div>`);
   document.getElementById("chiffres").innerHTML=lignes.join("")||'<div class="ch"><span class="err">Pas encore de chiffres.</span></div>';
 }
