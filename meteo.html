@@ -315,15 +315,16 @@ afficher(); donneesEnLigne(); setInterval(()=>{const c=document.getElementById("
 .bulle.lui{align-self:flex-start;background:#f1f5f9}
 .bulle.attente{color:#6b7280;font-style:italic}
 #chat form{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e7eb}
-#chat input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px}
-#chat input:focus{outline:none;border-color:#2563eb}
+#chat form{align-items:flex-end}
+#chat textarea{flex:1;min-width:0;min-height:50px;font:17px system-ui,sans-serif;padding:12px;border:2px solid #cbd5e1;border-radius:10px;resize:none;overflow-y:auto;max-height:40vh;line-height:1.4;box-sizing:border-box}
+#chat textarea:focus{outline:none;border-color:#2563eb}
 #chat form button{flex:none;width:50px;height:50px;font-size:22px;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:0;cursor:pointer}
 </style>
 <button id="chatBouton" type="button">💬 Poser une question</button>
 <div id="chat" role="dialog" aria-label="Poser une question sur la météo">
   <header>Une question sur la météo ?<button type="button" id="chatFermer" aria-label="Fermer">×</button></header>
   <div id="chatFil"><div class="bulle lui">Bonjour ! Pose-moi ta question (linge, pluie, gel, vent, jardin…), je regarde les 4 météos pour toi.</div></div>
-  <form id="chatForm"><input id="chatTexte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button aria-label="Envoyer" title="Envoyer">➤</button></form>
+  <form id="chatForm"><textarea id="chatTexte" rows="1" maxlength="1500" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"></textarea><button aria-label="Envoyer" title="Envoyer">➤</button></form>
 </div>
 <script>
 (function(){

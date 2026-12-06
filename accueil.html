@@ -81,8 +81,10 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 .bulle.lui{background:#eef2ec;align-self:flex-start;border-bottom-left-radius:4px}
 .bulle.moi{background:var(--vert);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 #question{display:flex;gap:8px;padding:12px;border-top:1px solid var(--trait)}
-#question input{flex:1;min-width:0;font:17px system-ui,sans-serif;padding:10px 12px;border:2px solid #cfd8d2;border-radius:10px}
-#question input:focus{outline:none;border-color:var(--vert)}
+#question{align-items:flex-end}
+#question textarea{flex:1;min-width:0;min-height:50px;font:17px system-ui,sans-serif;padding:12px;border:2px solid #cfd8d2;border-radius:10px;resize:none;overflow-y:auto;max-height:40vh;line-height:1.4;box-sizing:border-box}
+#question textarea.secret{-webkit-text-security:disc}
+#question textarea:focus{outline:none;border-color:var(--vert)}
 .vers-claude{margin-left:auto;flex:none;border:0;cursor:pointer;font:600 15px system-ui,sans-serif;padding:8px 12px;border-radius:10px;background:#e08a4b;color:#fff}
 .vers-claude:disabled{opacity:.6;cursor:wait}
 .vers-claude:hover,.vers-claude:focus-visible{background:#c9733a;outline:none}
@@ -126,7 +128,7 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
   <aside class="carte assistant" aria-label="Poser une question">
     <header><span class="pastille">💬</span><span><b>Mon assistant</b><small>Il lit la météo, les cours et les actualités</small></span><button type="button" class="vers-claude" id="relancer" title="Si Claude ne répond plus">🔄 Relancer</button></header>
     <div id="fil" aria-live="polite"><div class="bulle lui">Bonjour ! Pose-moi une question : le linge, la pluie, le jardin, l'or, les nouvelles…</div></div>
-    <form id="question"><input id="texte" maxlength="400" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"><button aria-label="Envoyer" title="Envoyer">➤</button></form>
+    <form id="question"><textarea id="texte" rows="1" maxlength="1500" autocomplete="off" placeholder="Écris ta question ici…" aria-label="Ta question"></textarea><button aria-label="Envoyer" title="Envoyer">➤</button></form>
   </aside>
 </main>
 
@@ -247,7 +249,7 @@ function repondreTout(question){
     if(!r.ok||!d.reponse) throw new Error(d.erreur||"erreur");
     return {texte:d.reponse};
   }
-  function modeMdp(on){ champ.type=on?"password":"text"; champ.placeholder=on?"Le mot de passe de Claude…":"Écris ta question ici…"; }
+  function modeMdp(on){ champ.classList.toggle("secret",on); champ.placeholder=on?"Le mot de passe de Claude…":"Écris ta question ici…"; }
   async function demander(q){
     q=q.trim(); if(!q) return;
     champ.value="";

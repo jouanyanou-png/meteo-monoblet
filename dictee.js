@@ -2,7 +2,7 @@
 // Ajoute un bouton micro dans chaque formulaire listé : on parle, le texte s'écrit, on envoie avec ➤.
 (function(){
   const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Reco) return; // navigateur sans dictée (ex. Firefox) : pas de bouton
+
 
   const css=document.createElement("style");
   css.textContent=`form .micro{flex:none;width:50px;height:50px;padding:0!important;font-size:22px!important;background:#fff!important;color:#1f2937!important;border:2px solid #cbd5e1!important;border-radius:12px!important;cursor:pointer}
@@ -11,8 +11,14 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
   document.head.appendChild(css);
 
   function brancher(form){
-    const champ=form.querySelector("input"), envoyer=form.querySelector("button:not(.micro)");
+    const champ=form.querySelector("textarea,input"), envoyer=form.querySelector("button:not(.micro)");
     if(!champ||!envoyer) return;
+    // La zone de texte grandit avec ce qu'on dit ou écrit ; Entrée envoie, Maj+Entrée va à la ligne
+    const grandir=()=>{ if(champ.tagName!=="TEXTAREA") return; champ.style.height="auto"; champ.style.height=champ.scrollHeight+4+"px"; champ.scrollTop=champ.scrollHeight; };
+    champ.addEventListener("input",grandir);
+    champ.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&champ.tagName==="TEXTAREA"){ e.preventDefault(); form.requestSubmit(); } });
+    form.addEventListener("submit",()=>setTimeout(grandir,0));
+    if(!Reco) return; // navigateur sans dictée (ex. Firefox) : pas de bouton micro
     const bouton=document.createElement("button");
     bouton.type="button"; bouton.className="micro"; bouton.textContent="🎤"; bouton.title="Parler au lieu d'écrire";
     bouton.setAttribute("aria-label","Dire ma question à voix haute");
@@ -33,7 +39,7 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
       const r=reco;
       r.onresult=e=>{ if(r!==reco) return;
         const dit=[...e.results].map(x=>x[0].transcript).join("").trim();
-        champ.value=(base+" "+dit).trim(); };
+        champ.value=(base+" "+dit).trim(); grandir(); };
       r.onerror=e=>{
         if(e.error==="not-allowed"||e.error==="service-not-allowed") souci="Micro bloqué : clique sur le cadenas à gauche de l'adresse et autorise le micro.";
         else if(e.error==="audio-capture") souci="Aucun micro trouvé sur cet ordinateur.";
