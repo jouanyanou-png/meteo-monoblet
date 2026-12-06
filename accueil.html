@@ -26,10 +26,12 @@ h1{margin:4px 0 2px;font-size:32px}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--trait);text-decoration:none;color:inherit}
 .ch:first-child{border-top:0}
 a.ch:hover{background:#faf7f2}
-.ch .nom{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
-.ch .sous{font-size:14px;color:var(--pale)}
-.ch .val{font-size:22px;font-weight:700;white-space:nowrap}
+.ch .nom{font-size:18px;font-weight:700;color:var(--encre)}
+.ch .sous{font-size:15px;color:var(--doux)}
+.ch .val{font-size:25px;font-weight:800;white-space:nowrap;color:var(--encre)}
 .h{color:var(--hausse);font-weight:700} .b{color:var(--baisse);font-weight:700}
+.ch .h,.ch .b{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:8px;font-size:15px}
+.ch .h{background:#d1fae5} .ch .b{background:#fee2e2}
 /* ---- colonne du milieu : les cartes « Ouvrir → » ---- */
 .milieu{display:flex;flex-direction:column;gap:16px;min-width:0}
 .bloc{padding:18px 20px}
@@ -173,16 +175,16 @@ let btc=null;
 function cours(){
   const B=window.BOURSE, R=[]; if(!B) return R;
   const taux=B.eurusd&&B.eurusd.prix, v=S=>S&&S.veille?(S.prix/S.veille-1)*100:null;
-  if(B.or&&taux) R.push({nom:"Or",sous:"l'once",val:nombre(B.or.prix/taux,0)+" €",v:v(B.or)});
-  if(B.argent&&taux) R.push({nom:"Argent",sous:"le kilo",val:nombre(B.argent.prix/taux*ONCE_PAR_KG,0)+" €",v:v(B.argent)});
-  if(B.djt) R.push({nom:"DJT",sous:"l'action",val:nombre(B.djt.prix,2)+" $",v:v(B.djt)});
-  if(btc) R.push({nom:"Bitcoin",sous:"en direct",val:nombre(btc.eur,0)+" €",v:btc.eur_24h_change});
+  if(B.or&&taux) R.push({ico:"🥇",nom:"Or",sous:"l'once",val:nombre(B.or.prix/taux,0)+" €",v:v(B.or)});
+  if(B.argent&&taux) R.push({ico:"🥈",nom:"Argent",sous:"le kilo",val:nombre(B.argent.prix/taux*ONCE_PAR_KG,0)+" €",v:v(B.argent)});
+  if(B.djt) R.push({ico:"📈",nom:"DJT",sous:"l'action",val:nombre(B.djt.prix,2)+" $",v:v(B.djt)});
+  if(btc) R.push({ico:"🪙",nom:"Bitcoin",sous:"en direct",val:nombre(btc.eur,0)+" €",v:btc.eur_24h_change});
   return R;
 }
 function chiffres(){
   const lignes=[];
-  if(ici) lignes.push(`<a class="ch" href="/meteo"><span><span class="nom">Dehors</span><br><span class="sous">${meteo(ici.code)[1]} · vent ${Math.round(ici.moy??0)} km/h</span></span><span class="val">${Math.round(ici.temp)} °C</span></a>`);
-  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span><span class="val">${c.val}</span></a>`));
+  if(ici) lignes.push(`<a class="ch" href="/meteo"><span><span class="nom">🌡️ Dehors</span><br><span class="sous">${meteo(ici.code)[1]} · vent ${Math.round(ici.moy??0)} km/h</span></span><span class="val">${Math.round(ici.temp)} °C</span></a>`);
+  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span><span class="nom">${c.ico||""} ${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span><span class="val">${c.val}</span></a>`));
   if(window.BOURSE) lignes.push(`<div class="ch"><span class="sous">Cours lus à ${heureCourte(BOURSE.maj)}</span></div>`);
   document.getElementById("chiffres").innerHTML=lignes.join("")||'<div class="ch"><span class="err">Pas encore de chiffres.</span></div>';
 }
