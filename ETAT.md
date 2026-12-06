@@ -2,15 +2,17 @@
 > Mis à jour le 06/12/2026
 
 ## En cours
-- 5 briques en ligne : accueil, météo, investissements, musiques, et « Mes chaînes » (/fil, fermée jusqu'au jour J).
-- Météo : icônes = images de Yanou (soleil, soleil + nuage, brume), mêmes de jour et de nuit, calées sur Meteociel et Météo-France (lecture heure par heure). « Voilé » = brume.
-- Mes chaînes : fil Telegram trié par Claude d'après ses j'aime, résumé de 2-3 phrases, boutons Écouter / Lire en entier / Ouvrir dans Telegram. Plan et jour J : PLAN-fil-telegram.md (hors git).
-- Dictée vocale (dictee.js, gratuite, Chrome/Edge) dans les chats de l'accueil et de la météo : gros bouton micro pleine largeur, la question part toute seule. En ligne.
+- 5 briques en ligne : accueil, météo, investissements, musiques, « Mes chaînes » (/fil, fermée jusqu'au jour J).
+- Chats (accueil et météo) : pas de suggestions, une ligne « zone de texte qui grandit + 🎤 + ➤ », « 🔄 Relancer » en haut. Le micro écoute jusqu'au clic (⏹ coupe, ➤ envoie).
+- Voix : bouton « 🔊 Écouter » sous chaque réponse, voix Microsoft Thierry (fr-CA) via api/voix.js (msedge-tts, non officiel), voix du navigateur en secours. Lecture automatique si la question a été dictée.
+- Accueil : Point du jour et ligne Dehors retirés ; cours avec icônes dessinées (lingots or/argent, courbe DJT, pièce Bitcoin) et grosse pastille ▲ verte / ▼ rouge « +11 € aujourd'hui ».
+- Meteociel bloque notre robot (429 « trafic de bots ») depuis le 06/12 7 h : sa colonne est remplie par le même modèle GFS via Open-Meteo (10 jours, libellé « secours »). Bug de date après minuit corrigé.
 
 ## Prochaine étape
-- Jour J (quand sa mère a Claude) : sa clé API Claude + sa clé Telegram, secrets du dépôt privé fil-maman, FIL_CODE et FIL_GITHUB_TOKEN sur Vercel, allumer l'Action horaire.
+- Avoir le retour de sa mère sur la voix Thierry, la dictée et les nouveaux cours.
+- Jour J (quand sa mère a Claude) : clés Claude + Telegram, secrets du dépôt privé fil-maman, FIL_CODE et FIL_GITHUB_TOKEN sur Vercel, allumer l'Action horaire.
 - Ensuite : brique « Dossiers en attente ».
 
 ## En attente (de qui, de quoi)
-- Yanou : choisir le jour J avec sa mère.
-- Sa mère : ses retours sur les nouvelles icônes météo et sur la dictée vocale.
+- Yanou : choisir le jour J avec sa mère ; ajouter si besoin `Bash(git push:*)` dans /permissions (sinon OK à chaque envoi).
+- Meteociel : levée du blocage (rien à faire, le robot reprend tout seul).
