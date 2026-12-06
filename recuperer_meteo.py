@@ -104,8 +104,10 @@ def nombre(txt):
 
 
 def date_du_jour(num):
-    """Numero du jour (ex. 28) -> la prochaine date qui porte ce numero."""
-    d = dt.date.today()
+    """Numero du jour (ex. 28) -> la date qui porte ce numero, a partir d'avant-hier.
+    (apres minuit, Meteociel montre encore les dernieres heures de la veille :
+    sans cette marge, le "5" de la veille devenait le 5 du mois suivant)"""
+    d = dt.date.today() - dt.timedelta(days=2)
     while d.day != num:
         d += dt.timedelta(days=1)
     return d
