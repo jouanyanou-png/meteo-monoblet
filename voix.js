@@ -1,9 +1,9 @@
-// ---------- Voix : lit à voix haute les réponses de l'assistant (voix du navigateur, gratuite) ----------
+// ---------- Voix : lit à voix haute les réponses de l'assistant ----------
+// Voix naturelle Microsoft (Vivienne) via /api/voix, comme le tableau de bord de Yanou ; sinon la voix du navigateur.
 // Sous chaque réponse : un bouton « 🔊 Écouter » (« ⏹ Arrêter » pendant la lecture). Une seule lecture à la fois.
 // Si la question a été posée au micro (dictee.js met form.dataset.parle="1"), la réponse est lue toute seule.
 (function(){
-  const synth=window.speechSynthesis;
-  if(!synth||!window.SpeechSynthesisUtterance) return; // navigateur sans voix : pas de bouton
+  const synth=window.speechSynthesis||null;
 
   const css=document.createElement("style");
   css.textContent=`.bulle .ecouter{display:block;margin-top:8px;font:600 17px system-ui,sans-serif!important;background:#fff!important;color:#1f2937!important;border:2px solid #cbd5e1!important;border-radius:10px!important;padding:8px 16px!important;min-height:44px;cursor:pointer;white-space:nowrap}
@@ -18,7 +18,7 @@
       ||fr.find(v=>/google/i.test(v.name)&&/fr-FR/i.test(v.lang))
       ||fr.find(v=>/fr-FR/i.test(v.lang))||fr[0]||null;
   }
-  choisirVoix(); synth.addEventListener?.("voiceschanged",choisirVoix);
+  if(synth){ choisirVoix(); synth.addEventListener?.("voiceschanged",choisirVoix); }
 
   // texte prêt à dire : sans ** ni puces, un retour à la ligne = une pause
   function nettoyer(t){
@@ -27,15 +27,29 @@
       .map(l=>/[.!?:;…]$/.test(l)?l:l+".").join(" ");
   }
 
-  let boutonActif=null;
-  function arreter(){ synth.cancel(); if(boutonActif){ boutonActif.classList.remove("lit"); boutonActif.textContent="🔊 Écouter"; boutonActif=null; } }
-  function lire(texte,bouton){
-    arreter();
-    const u=new SpeechSynthesisUtterance(nettoyer(texte));
-    u.lang="fr-FR"; u.rate=0.95; if(voix) u.voice=voix;
+  const audio=new Audio();
+  let boutonActif=null, lecture=0; // lecture : numéro de la lecture en cours (une seule à la fois)
+  function arreter(){
+    lecture++; audio.pause(); if(synth) synth.cancel();
+    if(boutonActif){ boutonActif.classList.remove("lit"); boutonActif.textContent="🔊 Écouter"; boutonActif=null; }
+  }
+  async function lire(texte,bouton){
+    arreter(); const moi=lecture;
     boutonActif=bouton; bouton.classList.add("lit"); bouton.textContent="⏹ Arrêter";
-    u.onend=u.onerror=()=>{ if(boutonActif===bouton) arreter(); };
-    synth.speak(u);
+    const fin=()=>{ if(lecture===moi) arreter(); };
+    const propre=nettoyer(texte);
+    try{ // 1) voix naturelle Microsoft
+      const r=await fetch("/api/voix",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texte:propre})});
+      if(!r.ok) throw new Error("voix "+r.status);
+      const url=URL.createObjectURL(await r.blob()); if(lecture!==moi) return;
+      audio.src=url; audio.onended=fin; audio.onerror=fin; await audio.play();
+    }catch(e){ // 2) voix du navigateur
+      if(lecture!==moi) return;
+      if(!synth||!window.SpeechSynthesisUtterance) return fin();
+      const u=new SpeechSynthesisUtterance(propre);
+      u.lang="fr-FR"; u.rate=0.95; if(voix) u.voice=voix;
+      u.onend=u.onerror=fin; synth.speak(u);
+    }
   }
 
   // texte de la bulle, sans le bouton
