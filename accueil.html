@@ -25,8 +25,8 @@ a.ch:hover{background:#faf7f2}
 .ch .sous{font-size:15px;color:var(--doux)}
 .ch .val{font-size:25px;font-weight:800;white-space:nowrap;color:var(--encre)}
 .h{color:var(--hausse);font-weight:700} .b{color:var(--baisse);font-weight:700}
-.ch .h,.ch .b{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 8px;border-radius:8px;font-size:15px}
-.ch .h{background:#d1fae5} .ch .b{background:#fee2e2}
+.ch .ecart{display:inline-block;margin-top:6px;white-space:nowrap;padding:3px 10px;border-radius:9px;font-size:16px;font-weight:800}
+.ch .ecart.h{background:#d1fae5;color:#065f46} .ch .ecart.b{background:#fee2e2;color:#991b1b} .ch .ecart.s{background:#f1f5f9;color:var(--doux)}
 .ch .gauche{display:flex;align-items:center;gap:12px;min-width:0}
 .ch .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .ch .ico svg{width:34px;height:34px}
@@ -170,20 +170,29 @@ const iconeCours=nom=>{ const i=ICONES[nom]; return i?`<span class="ico" style="
 // ---------- Les chiffres : température, or, argent, DJT, Bitcoin (affichage des cours seulement) ----------
 const ONCE_PAR_KG=32.1507;
 const nombre=(x,dec)=>x.toLocaleString("fr-FR",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+// « ▲ +11 € aujourd'hui » : combien ça a gagné ou perdu, en grosse pastille verte ou rouge
+const ecart=c=>{
+  if(c.d==null||!isFinite(c.d)) return "";
+  const r=Number(c.d.toFixed(c.dec));
+  if(r===0) return `<span class="ecart s">= stable ${c.quand}</span>`;
+  return `<span class="ecart ${r>0?"h":"b"}">${r>0?"▲ +":"▼ −"}${nombre(Math.abs(r),c.dec)} ${c.u} ${c.quand}</span>`;
+};
 const variation=v=>v==null||!isFinite(v)?"":`<span class="${v>0?"h":v<0?"b":""}">${v>0?"▲ +":v<0?"▼ −":""}${nombre(Math.abs(v),2)} %</span>`;
 let btc=null;
 function cours(){
   const B=window.BOURSE, R=[]; if(!B) return R;
   const taux=B.eurusd&&B.eurusd.prix, v=S=>S&&S.veille?(S.prix/S.veille-1)*100:null;
-  if(B.or&&taux) R.push({nom:"Or",sous:"l'once",val:nombre(B.or.prix/taux,0)+" €",v:v(B.or)});
-  if(B.argent&&taux) R.push({nom:"Argent",sous:"le kilo",val:nombre(B.argent.prix/taux*ONCE_PAR_KG,0)+" €",v:v(B.argent)});
-  if(B.djt) R.push({nom:"DJT",sous:"l'action",val:nombre(B.djt.prix,2)+" $",v:v(B.djt)});
-  if(btc) R.push({nom:"Bitcoin",sous:"en direct",val:nombre(btc.eur,0)+" €",v:btc.eur_24h_change});
+  const d=(S,k)=>S&&S.veille?(S.prix-S.veille)*k:null; // écart depuis hier, dans l'unité affichée
+  if(B.or&&taux) R.push({nom:"Or",sous:"l'once",val:nombre(B.or.prix/taux,0)+" €",v:v(B.or),d:d(B.or,1/taux),u:"€",dec:0,quand:"aujourd'hui"});
+  if(B.argent&&taux) R.push({nom:"Argent",sous:"le kilo",val:nombre(B.argent.prix/taux*ONCE_PAR_KG,0)+" €",v:v(B.argent),d:d(B.argent,ONCE_PAR_KG/taux),u:"€",dec:0,quand:"aujourd'hui"});
+  if(B.djt) R.push({nom:"DJT",sous:"l'action",val:nombre(B.djt.prix,2)+" $",v:v(B.djt),d:d(B.djt,1),u:"$",dec:2,quand:"aujourd'hui"});
+  if(btc) R.push({nom:"Bitcoin",sous:"en direct",val:nombre(btc.eur,0)+" €",v:btc.eur_24h_change,
+    d:btc.eur_24h_change!=null?btc.eur-btc.eur/(1+btc.eur_24h_change/100):null,u:"€",dec:0,quand:"en 24 h"});
   return R;
 }
 function chiffres(){
   const lignes=[];
-  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span class="gauche">${iconeCours(c.nom)}<span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous} ${variation(c.v)}</span></span></span><span class="val">${c.val}</span></a>`));
+  cours().forEach(c=>lignes.push(`<a class="ch" href="/investissements"><span class="gauche">${iconeCours(c.nom)}<span><span class="nom">${c.nom}</span><br><span class="sous">${c.sous}</span><br>${ecart(c)}</span></span><span class="val">${c.val}</span></a>`));
   if(window.BOURSE) lignes.push(`<div class="ch"><span class="sous">Cours lus à ${heureCourte(BOURSE.maj)}</span></div>`);
   document.getElementById("chiffres").innerHTML=lignes.join("")||'<div class="ch"><span class="err">Pas encore de chiffres.</span></div>';
 }
