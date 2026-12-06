@@ -6,8 +6,8 @@
 
   const css=document.createElement("style");
   css.textContent=`form.avecMicro{flex-wrap:wrap}
-.micro{order:-1;flex:1 0 100%;font:600 18px system-ui,sans-serif;background:#fff;color:#1f2937;border:2px solid #cbd5e1;border-radius:10px;padding:12px;cursor:pointer}
-.micro.ecoute{background:#dc2626;border-color:#dc2626;color:#fff;animation:microPulse 1.2s infinite}
+form .micro{order:-1;flex:1 0 100%;font:600 18px system-ui,sans-serif!important;background:#fff!important;color:#1f2937!important;border:2px solid #cbd5e1!important;border-radius:10px;padding:12px!important;cursor:pointer}
+form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;animation:microPulse 1.2s infinite}
 @keyframes microPulse{50%{opacity:.75}}`;
   document.head.appendChild(css);
 
