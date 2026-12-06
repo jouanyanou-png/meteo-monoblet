@@ -17,11 +17,6 @@ body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.45 system-ui
 .surtitre{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--pale)}
 h1{margin:4px 0 2px;font-size:32px}
 .date{color:var(--doux);font-size:17px;margin-bottom:18px}
-.point{background:#eef2ec;border:1px solid #d9e2d6;border-radius:16px;padding:16px 18px;margin-bottom:16px}
-.point h2{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#3f5247}
-.point p{margin:0;white-space:pre-line;font-size:16px}
-.point a{display:inline-block;margin-top:10px;color:var(--encre);font-weight:600;text-decoration:none}
-.point a:hover{text-decoration:underline}
 .chiffres{padding:4px 0}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--trait);text-decoration:none;color:inherit}
 .ch:first-child{border-top:0}
@@ -101,16 +96,11 @@ table.mc{border-collapse:collapse;font-family:Verdana,Arial,Helvetica,sans-serif
 <nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/" aria-current="page"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><a href="/musiques"><span class="ico">🎵</span>Musiques</a><a href="/fil"><span class="ico">💬</span>Mes chaînes</a><div class="rubrique">Système</div><a href="/connecteur"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
 
 <main class="page">
-  <!-- gauche : bonjour + le point du jour + les chiffres -->
+  <!-- gauche : bonjour + les chiffres -->
   <section>
     <div class="surtitre">Ma maison</div>
     <h1 id="salut">Bonjour.</h1>
     <div class="date" id="date"></div>
-    <div class="point">
-      <h2>Le point du jour</h2>
-      <p id="point">Chargement…</p>
-      <a href="/meteo">Voir les 4 météos →</a>
-    </div>
     <div class="carte chiffres" id="chiffres"><div class="ch"><span class="sous">Chargement…</span></div></div>
   </section>
 
@@ -151,19 +141,15 @@ document.getElementById("date").textContent=dateLongue[0].toUpperCase()+dateLong
 const hh=new Date().getHours();
 document.getElementById("salut").textContent=hh>=18||hh<5?"Bonsoir.":"Bonjour.";
 
-// ---------- Météo : le point du jour + le tableau Moyenne des 4 météos ----------
+// ---------- Météo : le tableau Moyenne des 4 météos ----------
 let ici=null;
 function resumeMeteo(){
   const D=window.DONNEES, boite=document.getElementById("meteo");
   const L=D?moyenneLignes(D):[];
-  if(!L.length){ boite.innerHTML='<p class="err">La météo n\'est pas encore là.</p>'; document.getElementById("point").textContent="La météo n'est pas encore là."; return; }
+  if(!L.length){ boite.innerHTML='<p class="err">La météo n\'est pas encore là.</p>'; return; }
   document.getElementById("meteoMaj").textContent="Moyenne des 4 sites · lue à "+heureCourte(D.maj);
   const now=Date.now();
   ici=L.reduce((a,b)=>Math.abs(new Date(b.t)-now)<Math.abs(new Date(a.t)-now)?b:a);
-  // le point du jour : la réponse de l'assistant pour aujourd'hui (ou ce soir) et demain
-  let p1=""; try{ p1=Assistant.repondre(hh>=19?"quel temps ce soir":"quel temps aujourd'hui"); }catch(e){}
-  let p2=""; try{ p2=Assistant.repondre("quel temps demain"); }catch(e){}
-  document.getElementById("point").textContent=[p1,p2].filter(x=>x&&!/^Les prévisions ne vont/.test(x)).join("\n")||"Pas de prévisions pour le moment.";
   const Lt=L.filter(l=>new Date(l.t)>=now-3*36e5);
   boite.innerHTML=`${DEFS_ICONES}<div class="moy">${tableMoyenne(Lt,4)}</div>
     <div class="legende">Meteociel, Météo-France, Météo Agricole et Météo Languedoc · fais défiler pour les jours suivants</div>`;
