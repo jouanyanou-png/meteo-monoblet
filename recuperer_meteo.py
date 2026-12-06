@@ -153,6 +153,32 @@ def table_meteociel(url):
     return points
 
 
+# Secours quand Meteociel bloque le robot (erreur 429 "trafic automatise de bots", depuis le 06/12/2026) :
+# le meme modele que Meteociel (GFS americain), lu chez Open-Meteo (service gratuit fait pour ca), sur 10 jours.
+URL_GFS = ("https://api.open-meteo.com/v1/forecast?latitude=43.995&longitude=3.889&models=gfs_seamless"
+           "&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,"
+           "wind_direction_10m,wind_gusts_10m&timezone=Europe%2FParis&forecast_days=10")
+TEXTE_WMO = {0: "ensoleillé", 1: "peu nuageux", 2: "éclaircies", 3: "couvert", 45: "brouillard", 48: "brouillard",
+             51: "bruine", 53: "bruine", 55: "bruine", 56: "bruine", 57: "bruine", 61: "pluie faible", 63: "pluie",
+             65: "pluie forte", 66: "pluie", 67: "pluie forte", 71: "neige", 73: "neige", 75: "neige", 77: "neige",
+             80: "averses", 81: "averses", 82: "averses fortes", 85: "neige", 86: "neige",
+             95: "orage", 96: "orage", 99: "orage"}
+
+
+def gfs_openmeteo():
+    h = json.loads(lire(URL_GFS))["hourly"]
+    rond = lambda v: None if v is None else round(v)
+    points = []
+    for i, t in enumerate(h["time"]):
+        points.append({
+            "t": dt.datetime.fromisoformat(t), "temp": h["temperature_2m"][i],
+            "dir": h["wind_direction_10m"][i], "moy": rond(h["wind_speed_10m"][i]), "raf": rond(h["wind_gusts_10m"][i]),
+            "pluie": h["precipitation"][i] or 0.0, "hum": rond(h["relative_humidity_2m"][i]),
+            "ciel": TEXTE_WMO.get(h["weather_code"][i], "couvert"), "pas": 1,
+        })
+    return {"points": points, "lieu": "secours : même modèle GFS via Open-Meteo"}
+
+
 def meteociel():
     points = table_meteociel(URL_METEOCIEL)
     try:
@@ -479,8 +505,12 @@ def main():
             try:
                 brut = f()
             except Exception as e1:
-                print(f"{nom}: 1er essai rate ({e1}), on reessaie", file=sys.stderr)
-                brut = f()
+                if nom == "meteociel":  # site qui filtre les robots : on n'insiste pas, on prend le meme modele ailleurs
+                    print(f"{nom}: non lu ({e1}), secours GFS Open-Meteo", file=sys.stderr)
+                    brut = gfs_openmeteo()
+                else:
+                    print(f"{nom}: 1er essai rate ({e1}), on reessaie", file=sys.stderr)
+                    brut = f()
             lignes = uniformiser(brut.get("points", ()), brut.get("periodes", ()), brut.get("jours", ()),
                                  rafales_cachees_si_faibles=(nom == "meteofrance"))
             resultat["sources"][nom] = {"lignes": lignes, "lieu": brut.get("lieu")}
