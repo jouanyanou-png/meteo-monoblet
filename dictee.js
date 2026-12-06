@@ -1,5 +1,5 @@
 // ---------- Dictée vocale gratuite (reconnaissance de la voix intégrée à Chrome / Edge) ----------
-// Ajoute un bouton micro dans chaque formulaire listé : on parle, le texte s'écrit, puis la question part toute seule.
+// Ajoute un bouton micro dans chaque formulaire listé : on parle, le texte s'écrit, on envoie avec ➤.
 (function(){
   const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Reco) return; // navigateur sans dictée (ex. Firefox) : pas de bouton
@@ -19,31 +19,43 @@ form .micro.ecoute{background:#dc2626!important;border-color:#dc2626!important;c
     form.insertBefore(bouton,envoyer);
 
     const indice=champ.placeholder;
-    let reco=null, texte="", souci="";
+    // Le micro écoute jusqu'à ce qu'on appuie : ⏹ coupe (le texte reste), ➤ envoie. Un silence n'envoie rien.
+    let reco=null, actif=false, base="", souci="";
 
-    function fin(){
-      reco=null; bouton.classList.remove("ecoute"); bouton.textContent="🎤"; bouton.title="Parler au lieu d'écrire";
-      champ.placeholder=souci||indice;
-      if(texte.trim()){ champ.value=texte.trim(); form.requestSubmit(); }
-      texte=""; souci="";
+    function remettre(){
+      bouton.classList.remove("ecoute"); bouton.textContent="🎤"; bouton.title="Parler au lieu d'écrire";
+      champ.placeholder=souci||indice; souci="";
+    }
+    function arreter(){ actif=false; if(reco){ const r=reco; reco=null; try{ r.abort(); }catch(e){} } remettre(); }
+
+    function ecouter(){
+      reco=new Reco(); reco.lang="fr-FR"; reco.interimResults=true; reco.continuous=true;
+      const r=reco;
+      r.onresult=e=>{ if(r!==reco) return;
+        const dit=[...e.results].map(x=>x[0].transcript).join("").trim();
+        champ.value=(base+" "+dit).trim(); };
+      r.onerror=e=>{
+        if(e.error==="not-allowed"||e.error==="service-not-allowed") souci="Micro bloqué : clique sur le cadenas à gauche de l'adresse et autorise le micro.";
+        else if(e.error==="audio-capture") souci="Aucun micro trouvé sur cet ordinateur.";
+        else if(e.error==="network") souci="La dictée a besoin d'internet. Vérifie la connexion.";
+        else return; // silence ou coupure : on continue d'écouter
+        actif=false;
+      };
+      r.onend=()=>{ if(r!==reco) return;
+        base=champ.value;                       // on garde ce qui a été dit
+        if(actif){ try{ ecouter(); }catch(e){ arreter(); } } // Chrome coupe après un silence : on relance
+        else { reco=null; remettre(); }
+      };
+      r.start();
     }
 
     bouton.onclick=()=>{
-      if(reco){ reco.stop(); return; } // deuxième clic : on arrête et on envoie
-      reco=new Reco(); reco.lang="fr-FR"; reco.interimResults=true; reco.continuous=false;
-      texte=""; champ.value="";
-      bouton.classList.add("ecoute"); bouton.textContent="⏹"; bouton.title="J'ai fini de parler"; champ.placeholder="Je t'écoute, parle…";
-      reco.onresult=e=>{ texte=[...e.results].map(r=>r[0].transcript).join(""); champ.value=texte; };
-      reco.onerror=e=>{
-        texte=""; champ.value="";
-        if(e.error==="not-allowed"||e.error==="service-not-allowed") souci="Micro bloqué : clique sur le cadenas à gauche de l'adresse et autorise le micro.";
-        else if(e.error==="no-speech") souci="Je n'ai rien entendu. Réessaie en parlant plus fort.";
-        else if(e.error==="audio-capture") souci="Aucun micro trouvé sur cet ordinateur.";
-        else if(e.error==="network") souci="La dictée a besoin d'internet. Vérifie la connexion.";
-      };
-      reco.onend=fin;
-      try{ reco.start(); }catch(err){ fin(); }
+      if(actif){ actif=false; if(reco) reco.stop(); return; } // ⏹ : on coupe, le texte reste dans le champ
+      actif=true; base=champ.value.trim();
+      bouton.classList.add("ecoute"); bouton.textContent="⏹"; bouton.title="Couper le micro"; champ.placeholder="Je t'écoute, parle… puis appuie sur ➤";
+      try{ ecouter(); }catch(err){ arreter(); }
     };
+    form.addEventListener("submit",()=>{ if(actif||reco) arreter(); }); // ➤ : coupe le micro, la question part
   }
 
   const go=()=>document.querySelectorAll("form#question, form#chatForm").forEach(brancher);
