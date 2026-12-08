@@ -69,13 +69,30 @@ const SOURCES=[["meteociel","Meteociel"],["meteofrance","Météo-France"],["agri
 // ---------- Moyenne des 4 météos ----------
 // pluie sans mm (Météo-France, Météo Languedoc) : quantité approchée sur 3h
 const MM_NIVEAU={"sec":0,"faible":0.5,"modérée":2,"forte":5,"orage":5,"neige":1};
-// familles de ciel, de la plus calme à la plus forte ; on garde la plus votée (à égalité : la plus forte, par prudence)
-function familleCiel(c){
-  if(c==0) return 0; if(c<=2) return 1; if(c==3) return 2; if(c==45||c==48) return 3;
-  if(c==51||c==61||c==80) return 4; if(c==63||c==81) return 5; if(c==65||c==82||c==66||c==67) return 6;
-  if(c>=71&&c<=86) return 7; if(c>=95) return 8; return 2;
+// Ciel de la moyenne (règle choisie par Yanou le 08/12/2026) : pas de vote, une vraie moyenne.
+// - nuages : note par site (soleil 0, petit nuage 1, gros nuage avec soleil 2, tout gris 3 ; brouillard ou pluie comptent 3),
+//   moyenne arrondie -> image la plus proche
+// - brouillard, pluie, neige, orage : affichés seulement si au moins 2 sites l'annoncent
+const estPluie=c=>(c>=51&&c<=67)||(c>=80&&c<=82), estNeige=c=>(c>=71&&c<=77)||c==85||c==86, estOrage=c=>c>=95;
+const estBrume=c=>c==45||c==48;
+function cielMoyen(L,mmMoyen){
+  const codes=L.map(x=>x.code).filter(c=>c!=null);
+  if(!codes.length) return 3;
+  const n=f=>codes.filter(f).length;
+  if(n(estOrage)>=2) return 95;
+  if(n(estNeige)>=2) return 71;
+  const pl=codes.filter(estPluie);
+  if(pl.length>=2){
+    // force de la pluie : millimètres moyens des sites qui annoncent de la pluie
+    const mm=mmMoyen??0, averses=pl.filter(c=>c>=80).length*2>pl.length;
+    if(averses) return mm<1?80:mm<3?81:82;
+    return mm<1?61:mm<3?63:65;
+  }
+  if(n(estBrume)>=2) return 45;
+  const note=c=>c==0?0:c==1?1:c==2?2:3;
+  const m=codes.reduce((s,c)=>s+note(c),0)/codes.length;
+  return [0,1,2,3][Math.round(m)];
 }
-const CODE_FAMILLE=[0,2,3,45,61,63,65,71,95];
 function moyenneLignes(D,liste){
   const parHeure={};
   for(const [id] of (liste||SOURCES)){
@@ -95,15 +112,15 @@ function moyenneLignes(D,liste){
     const dirs=L.map(x=>x.dir).filter(x=>x!=null);
     let dir=null;
     if(dirs.length){const sx=dirs.reduce((s,d)=>s+Math.sin(d*Math.PI/180),0), cx=dirs.reduce((s,d)=>s+Math.cos(d*Math.PI/180),0); dir=(Math.atan2(sx,cx)*180/Math.PI+360)%360;}
-    // ciel le plus voté
-    const votes={}; L.forEach(x=>{const f=familleCiel(x.code); votes[f]=(votes[f]||0)+1;});
-    const fam=Object.keys(votes).map(Number).sort((a,b)=>votes[b]-votes[a]||b-a)[0];
+    // ciel moyen (millimètres moyens des seuls sites qui annoncent de la pluie)
+    const mmPluvieux=moy(L.filter(x=>estPluie(x.code)).map(x=>x.pluie!=null?x.pluie:(MM_NIVEAU[x.pluie_txt]??null)));
+    const code=cielMoyen(L,mmPluvieux);
     // accord entre les sites
     const ecartT=Math.max(...temps)-Math.min(...temps);
     const pv=pluies.filter(x=>x!=null), pleut=pv.filter(x=>x>=0.3).length, sec=pv.length-pleut;
     const desaccordPluie=Math.min(pleut,sec);     // nombre de sites qui disent le contraire de la majorité
     const accord= ecartT<=3&&desaccordPluie==0 ? "oui" : ecartT<=5&&desaccordPluie<=1 ? "plutôt" : "non";
-    lignes.push({t,temp:moy(temps),moy:moy(L.map(x=>x.moy)),raf:moy(rafs),pluie:moy(pluies),dir,code:CODE_FAMILLE[fam],
+    lignes.push({t,temp:moy(temps),moy:moy(L.map(x=>x.moy)),raf:moy(rafs),pluie:moy(pluies),dir,code,
       n:L.length,accord,detail:`Températures : ${temps.map(Math.round).join(" / ")} °C · ${pleut} météo(s) annoncent de la pluie, ${sec} du sec`});
   }
   return lignes;
