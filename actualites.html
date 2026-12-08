@@ -32,13 +32,9 @@ h1{margin:0;font-size:26px}
 <div class="wrap">
   <nav class="cote" aria-label="Pages"><div class="marque">Ma maison<small>mon tableau de bord</small></div><a href="/"><span class="ico">🏠</span>Tableau de bord</a><a href="/meteo"><span class="ico">☀️</span>Météo</a><a href="/actualites" aria-current="page"><span class="ico">📰</span>Actualités</a><a href="/investissements"><span class="ico">📈</span>Investissements</a><a href="/musiques"><span class="ico">🎵</span>Musiques</a><a href="/fil"><span class="ico">💬</span>Mes chaînes</a><div class="rubrique">Système</div><a href="/connecteur"><span class="ico">🔌</span>Connecteur Claude</a><div class="rubrique">Bientôt</div><span class="item"><span class="ico">📂</span>Dossiers en attente<em>bientôt</em></span></nav><script src="menu.js"></script>
   <header class="haut">
-    <h1>Actualités</h1>
+    <h1>Actualités Media Trump</h1>
     <span class="maj" id="maj"></span>
   </header>
-  <div class="onglets" role="tablist" aria-label="Choisir les actualités">
-    <button type="button" role="tab" data-o="trump" aria-controls="actus">Actualités Media Trump</button>
-    <button type="button" role="tab" data-o="france" aria-controls="actus">Actualités</button>
-  </div>
   <div class="actus" id="actus" role="tabpanel"><p>Chargement…</p></div>
 </div>
 <script src="bourse.js"></script>
@@ -51,7 +47,7 @@ function depuis(iso){
   if(m<1440) return "il y a "+Math.round(m/60)+" h";
   return "il y a "+Math.round(m/1440)+" j";
 }
-let onglet=location.hash==="#france"?"france":"trump";
+let onglet="trump"; // onglet « Actualités » générales retiré à la demande de sa mère (08/12/2026)
 function afficher(){
   document.querySelectorAll(".onglets button").forEach(b=>b.setAttribute("aria-selected",b.dataset.o===onglet));
   const A=((window.BOURSE&&(onglet==="france"?BOURSE.actus_fr:BOURSE.actus))||[]).slice(0,8);
