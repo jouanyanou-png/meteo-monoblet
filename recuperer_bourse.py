@@ -23,9 +23,10 @@ def lire(url):
 
 
 def yahoo(symbole):
-    """Cours actuel + 1 an de clôtures journalières + 5 jours heure par heure."""
+    """Cours actuel + 1 an de clôtures journalières + 5 jours heure par heure
+    + la dernière journée toutes les 5 min + 5 ans semaine par semaine (mêmes durées que les sites de bourse)."""
     sortie = {}
-    for nom, plage, pas in [("an", "1y", "1d"), ("semaine", "5d", "60m")]:
+    for nom, plage, pas in [("an", "1y", "1d"), ("semaine", "5d", "60m"), ("jour", "1d", "5m"), ("cinq", "5y", "1wk")]:
         d = json.loads(lire(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbole)}?range={plage}&interval={pas}"))
         res = d["chart"]["result"][0]
         meta = res["meta"]
@@ -53,7 +54,7 @@ def metal(symbole_yahoo, metal_spot):
     s = yahoo(symbole_yahoo)
     spot, heure = prix_du_jour(metal_spot)
     k = spot / s["prix"]
-    for nom in ("an", "semaine"):
+    for nom in ("an", "semaine", "jour", "cinq"):
         s[nom] = [[t, round(c * k, 4)] for t, c in s[nom]]
         if s[nom] and heure > s[nom][-1][0]:
             s[nom].append([heure, round(spot, 4)])

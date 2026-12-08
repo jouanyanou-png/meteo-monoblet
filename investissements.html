@@ -104,17 +104,21 @@ function depuis(iso){
 }
 
 // ---------- Cours : DJT, or, argent ----------
-const PLAGES=[["semaine","5 jours"],["1m","1 mois"],["6m","6 mois"],["an","1 an"]];
+const PLAGES=[["jour","1 jour"],["semaine","5 jours"],["1m","1 mois"],["6m","6 mois"],["an","1 an"],["cinq","5 ans"]];
 const plageChoisie={djt:"1m",or:"1m",argent:"1m"};
 // taux euro/dollar le plus proche d'une date
 function tauxA(t){
   const E=BOURSE.eurusd; if(!E) return null;
-  const s=t<E.an[E.an.length-1][0]-86400*3?E.an:E.an.concat(E.semaine);
-  let best=s[0]; for(const p of s){ if(p[0]<=t) best=p; else break; } return best[1];
+  if(!E.toutes){ // une seule série du plus ancien au plus récent : 5 ans, puis 1 an, puis 5 jours, puis la journée
+    let s=[];
+    for(const k of ["cinq","an","semaine","jour"]){ const L=E[k]||[]; const fin=s.length?s[s.length-1][0]:-Infinity; s=s.concat(L.filter(p=>p[0]>fin)); }
+    E.toutes=s;
+  }
+  const s=E.toutes; let best=s[0]; for(const p of s){ if(p[0]<=t) best=p; else break; } return best[1];
 }
 function serie(id,plage){
   const S=BOURSE[id]; if(!S) return [];
-  let pts=plage==="semaine"?S.semaine:S.an;
+  let pts=plage==="jour"?(S.jour||[]):plage==="semaine"?S.semaine:plage==="cinq"?(S.cinq||[]):S.an;
   if(plage==="1m") pts=pts.filter(p=>p[0]>=Date.now()/1000-31*86400);
   if(plage==="6m") pts=pts.filter(p=>p[0]>=Date.now()/1000-183*86400);
   return pts;
@@ -160,7 +164,8 @@ function dessinerCourbe(A){
   const ticks=[y0+m,(y0+y1)/2,y1-m];
   const chemin=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
   const longue=(x1-x0)>200*86400;
-  const dateC=t=>new Date(t*1000).toLocaleDateString("fr-FR",longue?{month:"short",year:"numeric"}:{day:"numeric",month:"short"});
+  const courte=(x1-x0)<2*86400;
+  const dateC=t=>courte?new Date(t*1000).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"}):new Date(t*1000).toLocaleDateString("fr-FR",longue?{month:"short",year:"numeric"}:{day:"numeric",month:"short"});
   boite.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe ${A.nom}">
     ${ticks.map(v=>`<line x1="${g}" x2="${W-d}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${g-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6b7280">${A.axe?A.axe(v):A.enEuro?Math.round(v).toLocaleString("fr-FR"):v.toFixed(2)}</text>`).join("")}
     <text x="${g}" y="${H-6}" font-size="11" fill="#6b7280">${dateC(x0)}</text>
@@ -176,7 +181,7 @@ function dessinerCourbe(A){
     let best=pts[0]; for(const p of pts) if(Math.abs(X(p[0])-xv)<Math.abs(X(best[0])-xv)) best=p;
     const px=X(best[0]),py=Y(best[1]);
     cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.style.display=""; pt.setAttribute("cx",px); pt.setAttribute("cy",py); pt.style.display="";
-    const quand=["semaine","7j"].includes(plageChoisie[A.id])?new Date(best[0]*1000).toLocaleString("fr-FR",{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):new Date(best[0]*1000).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+    const quand=["jour","semaine","7j"].includes(plageChoisie[A.id])?new Date(best[0]*1000).toLocaleString("fr-FR",{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):new Date(best[0]*1000).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
     bulle.textContent=quand+" : "+fmt(best[1]); bulle.style.display="block"; bulle.style.left=(px*r.width/W)+"px"; bulle.style.top=(py*r.height/H)+"px";
   };
   svg.addEventListener("pointermove",montrer);
