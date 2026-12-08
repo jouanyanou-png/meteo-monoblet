@@ -170,12 +170,12 @@ const iconeCours=nom=>{ const i=ICONES[nom]; return i?`<span class="ico" style="
 // ---------- Les chiffres : température, or, argent, DJT, Bitcoin (affichage des cours seulement) ----------
 const ONCE_PAR_KG=32.1507;
 const nombre=(x,dec)=>x.toLocaleString("fr-FR",{minimumFractionDigits:dec,maximumFractionDigits:dec});
-// « ▲ +11 € aujourd'hui » : combien ça a gagné ou perdu, en grosse pastille verte ou rouge
+// « ▲ +1,25 % aujourd'hui » : combien ça a gagné ou perdu, en grosse pastille verte ou rouge
 const ecart=c=>{
-  if(c.d==null||!isFinite(c.d)) return "";
-  const r=Number(c.d.toFixed(c.dec));
+  if(c.v==null||!isFinite(c.v)) return "";
+  const r=Number(c.v.toFixed(2));
   if(r===0) return `<span class="ecart s">= stable ${c.quand}</span>`;
-  return `<span class="ecart ${r>0?"h":"b"}">${r>0?"▲ +":"▼ −"}${nombre(Math.abs(r),c.dec)} ${c.u} ${c.quand}</span>`;
+  return `<span class="ecart ${r>0?"h":"b"}">${r>0?"▲ +":"▼ −"}${nombre(Math.abs(r),2)} % ${c.quand}</span>`;
 };
 const variation=v=>v==null||!isFinite(v)?"":`<span class="${v>0?"h":v<0?"b":""}">${v>0?"▲ +":v<0?"▼ −":""}${nombre(Math.abs(v),2)} %</span>`;
 let btc=null;
