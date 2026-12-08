@@ -1,18 +1,21 @@
 # État : 03-tableau-de-bord-maman
-> Mis à jour le 06/12/2026
+> Mis à jour le 08/12/2026
 
 ## En cours
 - 5 briques en ligne : accueil, météo, investissements, musiques, « Mes chaînes » (/fil, fermée jusqu'au jour J).
-- Chats (accueil et météo) : pas de suggestions, une ligne « zone de texte qui grandit + 🎤 + ➤ », « 🔄 Relancer » en haut. Le micro écoute jusqu'au clic (⏹ coupe, ➤ envoie).
-- Voix : bouton « 🔊 Écouter » sous chaque réponse, voix Microsoft Thierry (fr-CA) via api/voix.js (msedge-tts, non officiel), voix du navigateur en secours. Lecture automatique si la question a été dictée.
-- Accueil : Point du jour et ligne Dehors retirés ; cours avec icônes dessinées (lingots or/argent, courbe DJT, pièce Bitcoin) et grosse pastille ▲ verte / ▼ rouge « +11 € aujourd'hui ».
-- Meteociel bloque notre robot (429 « trafic de bots ») depuis le 06/12 7 h : sa colonne est remplie par le même modèle GFS via Open-Meteo (10 jours, libellé « secours »). Bug de date après minuit corrigé.
+- Accueil : cours avec icônes dessinées et pastille ▲ verte / ▼ rouge en pourcentage (« +0,48 % aujourd'hui »).
+- Moyenne des 4 météos : ciel = moyenne de notes de nuages (soleil 0, petit nuage 1, gros nuage 2, gris 3) ; brouillard, pluie, neige, orage seulement si au moins 2 sites. Vent et pluie : vraies moyennes.
+- Investissements : graphiques DJT, or, argent sur 1 jour, 5 jours, 1 mois, 6 mois, 1 an, 5 ans.
+- Actualités : seule la page « Actualités Media Trump » reste.
+- Voix Thierry, dictée, chats simplifiés : en service (voir journal du 06/12).
+- Meteociel bloque notre robot (429) : colonne remplie par GFS via Open-Meteo (« secours »).
 
 ## Prochaine étape
-- Avoir le retour de sa mère sur la voix Thierry, la dictée et les nouveaux cours.
+- Brique « Dossiers en attente » (ranger/rouvrir ses onglets) : testée d'abord dans 01-tableau-de-bord (fichier IDEE-dossiers-onglets.md), puis portée ici.
+- Avoir le retour de sa mère sur la voix, la dictée, la nouvelle moyenne météo et les graphiques.
 - Jour J (quand sa mère a Claude) : clés Claude + Telegram, secrets du dépôt privé fil-maman, FIL_CODE et FIL_GITHUB_TOKEN sur Vercel, allumer l'Action horaire.
-- Ensuite : brique « Dossiers en attente ».
 
 ## En attente (de qui, de quoi)
-- Yanou : choisir le jour J avec sa mère ; ajouter si besoin `Bash(git push:*)` dans /permissions (sinon OK à chaque envoi).
-- Meteociel : levée du blocage (rien à faire, le robot reprend tout seul).
+- Yanou : savoir quel navigateur sa mère utilise sous Linux (pour l'extension onglets) ; choisir le jour J avec elle.
+- Yanou : ajouter si besoin `Bash(git push:*)` dans /permissions (sinon l'envoi est parfois refusé et redemandé).
+- Meteociel : levée du blocage (rien à faire).
