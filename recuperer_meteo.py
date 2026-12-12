@@ -408,7 +408,7 @@ def languedoc():
 
 
 # ------------------------------------------------- mise sur la grille de 3h
-def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=False):
+def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=False, sans_rafales=False):
     points = sorted(points, key=lambda p: p["t"])
     exacts = {p["t"]: p for p in points}
     # reperes de temperature pour estimer entre deux valeurs connues
@@ -493,7 +493,7 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
             if t.hour < 9 or t.hour >= 19:
                 n = min(3, n + 1)  # la nuit l'air est plus humide
             ligne["hum_txt"] = niveaux[n]
-        if ligne.get("raf") is None:
+        if ligne.get("raf") is None and not sans_rafales:  # sans_rafales : le site n'en donne pas, on n'invente rien
             if rafales_cachees_si_faibles:
                 ligne["raf_txt"] = "faibles"  # Meteo-France n'affiche les rafales que quand elles sont fortes
             elif ligne.get("moy") is not None:
@@ -524,7 +524,8 @@ def main():
                     print(f"{nom}: 1er essai rate ({e1}), on reessaie", file=sys.stderr)
                     brut = f()
             lignes = uniformiser(brut.get("points", ()), brut.get("periodes", ()), brut.get("jours", ()),
-                                 rafales_cachees_si_faibles=(nom == "meteofrance"))
+                                 rafales_cachees_si_faibles=(nom == "meteofrance"),
+                                 sans_rafales=(nom == "languedoc"))
             resultat["sources"][nom] = {"lignes": lignes, "lieu": brut.get("lieu")}
             jours = len({l["t"][:10] for l in lignes})
             print(f"{nom}: {len(lignes)} lignes, {jours} jours")

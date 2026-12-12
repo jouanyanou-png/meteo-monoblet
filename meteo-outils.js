@@ -107,7 +107,7 @@ function moyenneLignes(D,liste){
     const moy=a=>{const v=a.filter(x=>x!=null&&!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
     const temps=L.map(x=>x.temp);
     const pluies=L.map(x=>x.pluie!=null?x.pluie:(MM_NIVEAU[x.pluie_txt]??null));
-    const rafs=L.map(x=>x.raf!=null?x.raf:(x.moy!=null?x.moy*1.5:null));
+    const rafs=L.map(x=>x.raf!=null?x.raf:(x.id!=="languedoc"&&x.moy!=null?x.moy*1.5:null));  // Météo Languedoc : pas de rafales
     // direction : moyenne sur le cercle
     const dirs=L.map(x=>x.dir).filter(x=>x!=null);
     let dir=null;
