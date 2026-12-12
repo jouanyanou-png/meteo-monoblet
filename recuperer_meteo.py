@@ -176,7 +176,7 @@ def gfs_openmeteo():
             "pluie": h["precipitation"][i] or 0.0, "hum": rond(h["relative_humidity_2m"][i]),
             "ciel": TEXTE_WMO.get(h["weather_code"][i], "couvert"), "pas": 1,
         })
-    return {"points": points, "lieu": "secours : même modèle GFS via Open-Meteo"}
+    return {"points": points, "lieu": "secours GFS (Open-Meteo)"}
 
 
 def meteociel():
