@@ -64,7 +64,7 @@ def code_ciel(txt):
         return 63
     if "brouillard" in t or "brume" in t:
         return 45
-    if "couvert" in t or "très nuageux" in t:
+    if "couvert" in t or "très nuageu" in t:
         return 3
     if "voilé" in t or "voile" in t:
         return 48  # ciel voilé : même dessin que la brume (comme Meteociel)
@@ -157,12 +157,32 @@ def table_meteociel(url):
 # le meme modele que Meteociel (GFS americain), lu chez Open-Meteo (service gratuit fait pour ca), sur 10 jours.
 URL_GFS = ("https://api.open-meteo.com/v1/forecast?latitude=43.995&longitude=3.889&models=gfs_seamless"
            "&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,"
-           "wind_direction_10m,wind_gusts_10m&timezone=Europe%2FParis&forecast_days=10")
+           "wind_direction_10m,wind_gusts_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&timezone=Europe%2FParis&forecast_days=10")
 TEXTE_WMO = {0: "ensoleillé", 1: "peu nuageux", 2: "éclaircies", 3: "couvert", 45: "brouillard", 48: "brouillard",
              51: "bruine", 53: "bruine", 55: "bruine", 56: "bruine", 57: "bruine", 61: "pluie faible", 63: "pluie",
              65: "pluie forte", 66: "pluie", 67: "pluie forte", 71: "neige", 73: "neige", 75: "neige", 77: "neige",
              80: "averses", 81: "averses", 82: "averses fortes", 85: "neige", 86: "neige",
              95: "orage", 96: "orage", 99: "orage"}
+
+
+def ciel_comme_meteociel(h, i):
+    """Ciel calcule depuis les nuages, a la facon de Meteociel (clair, peu nuageux, mitige, couvert, voile).
+    Le code meteo d'Open-Meteo dessinait « couvert » ou « bruine » la ou Meteociel montre peu de nuages."""
+    code = h["weather_code"][i]
+    pluie = h["precipitation"][i] or 0
+    if code in (45, 48) or code >= 71 or (code >= 61 and pluie >= 0.1):
+        return TEXTE_WMO.get(code, "couvert")  # brouillard, vraie pluie, neige, orage
+    tot = h["cloud_cover"][i] or 0
+    bas_moyen = max(h["cloud_cover_low"][i] or 0, h["cloud_cover_mid"][i] or 0)
+    if bas_moyen < 30 and (h["cloud_cover_high"][i] or 0) >= 50:
+        return "voilé"  # seulement des nuages tres hauts : Meteociel dessine un soleil voile
+    if tot < 10:
+        return "ciel clair"
+    if tot < 40:
+        return "peu nuageux"
+    if tot < 75:
+        return "mitigé"
+    return "couvert"
 
 
 def gfs_openmeteo():
@@ -174,7 +194,7 @@ def gfs_openmeteo():
             "t": dt.datetime.fromisoformat(t), "temp": h["temperature_2m"][i],
             "dir": h["wind_direction_10m"][i], "moy": rond(h["wind_speed_10m"][i]), "raf": rond(h["wind_gusts_10m"][i]),
             "pluie": h["precipitation"][i] or 0.0, "hum": rond(h["relative_humidity_2m"][i]),
-            "ciel": TEXTE_WMO.get(h["weather_code"][i], "couvert"), "pas": 1,
+            "ciel": ciel_comme_meteociel(h, i), "pas": 1,
         })
     return {"points": points, "lieu": "secours GFS (Open-Meteo)"}
 
