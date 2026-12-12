@@ -1,12 +1,13 @@
 """Lit les 4 sites meteo pour Monoblet et ecrit donnees.js (lu par meteo.html).
 
-Lance toutes les heures par la tache planifiee Windows "Meteo Monoblet".
+Lance toutes les heures par la GitHub Action .github/workflows/meteo.yml.
 Chaque site est lu comme un visiteur normal (quelques pages, une fois par heure).
 
 Chaque site donne ses previsions a sa facon (toutes les heures, par moment de la
 journee, ou par jour). Pour pouvoir comparer, tout est remis sur la meme grille :
-une ligne toutes les 3 heures (01h, 04h, 07h ... 22h), aussi loin que le site prevoit.
-Les lignes que le site ne donne pas telles quelles sont estimees et marquees "estime".
+une ligne par heure, aussi loin que le site prevoit. Quand le site ne donne qu'une valeur
+toutes les 3 h, elle est recopiee sur les heures du milieu. "estime" = valeur calculee
+(temperature entre le min et le max du jour, rafales deduites du vent).
 """
 import datetime as dt
 import html
@@ -27,7 +28,7 @@ URL_AGRICOLE_H = "https://www.lameteoagricole.net/meteo-heure-par-heure/monoblet
 URL_AGRICOLE_J = "https://www.lameteoagricole.net/previsions-meteo-agricole/Monoblet-30170.html"
 URL_MF = "https://meteofrance.com/previsions-meteo-france/monoblet/30170"
 URL_LANGUEDOC = "https://www.meteolanguedoc.com/previsions-meteo/{date}/{periode}"
-VILLE_LANGUEDOC = "LE VIGAN"  # ville la plus proche de Monoblet sur leur carte
+VILLE_LANGUEDOC = "ALÈS"  # ville la plus proche de Monoblet sur leur carte (21 km ; Le Vigan 23 km, plus venté)
 
 ROSE = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"]
 H = dt.timedelta(hours=1)
@@ -351,17 +352,17 @@ def meteofrance():
                 "moy": float(moy.group(1)) if moy else None, "raf": float(raf.group(1)) if raf else None,
                 "ciel": ciel.group(1) if ciel else "",
             })
-        # heure par heure : aujourd'hui et demain (cartes 1 et 2), seulement les heures de notre grille (1h, 4h, 7h...)
+        # heure par heure : aujourd'hui et demain (cartes 1 et 2)
         periodes = []
         for i, jour in enumerate(jours[:2]):
             pg.query_selector_all(".mf-day-carousel__card")[i].click()
             pg.wait_for_timeout(1500)
             for pill in pg.query_selector_all(".mf-hourly-rail__pill"):
                 m = re.match(r"\s*(\d+)\s*H", pill.inner_text())
-                if not m or int(m.group(1)) % 3 != 1:
-                    continue  # « Maintenant » ou heure hors grille
+                if not m:
+                    continue  # « Maintenant »
                 pill.click(force=True)
-                pg.wait_for_timeout(300)
+                pg.wait_for_timeout(250)
                 d = pg.evaluate(lire_heure)
                 if not d or entier(d["temp"]) is None:
                     continue
@@ -404,80 +405,67 @@ def languedoc():
             })
         if not trouve and k > 0:
             break
-    return {"periodes": periodes, "lieu": "Le Vigan"}
+    return {"periodes": periodes, "lieu": "Alès"}
 
 
-# ------------------------------------------------- mise sur la grille de 3h
+# ------------------------------------------------- mise sur la grille d'1 heure
 def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=False, sans_rafales=False):
+    """Une ligne par heure. Quand le site ne donne qu'une valeur toutes les 3 h (ou par moment de la journee),
+    on recopie cette valeur sur les heures d'apres, jusqu'a la suivante (c'est le chiffre du site : pas "estime").
+    La pluie, elle, est partagee : 3 mm sur 3 h = 1 mm par heure."""
     points = sorted(points, key=lambda p: p["t"])
     exacts = {p["t"]: p for p in points}
-    # reperes de temperature pour estimer entre deux valeurs connues
-    reperes = [(p["t"], p["temp"]) for p in points if p["temp"] is not None]
-    reperes += [((p["debut"] + (p["fin"] - p["debut"]) / 2), p["temp"]) for p in periodes if p["temp"] is not None]
+    # reperes de temperature (seulement pour les jours resumes min/max)
+    reperes = []
     for j in jours:
-        reperes += [(a_heure(j["date"], 6), j["tmin"]), (a_heure(j["date"], 15), j["tmax"])]
+        if j.get("tmin") is not None:
+            reperes.append((a_heure(j["date"], 6), j["tmin"]))
+        reperes.append((a_heure(j["date"], 15), j["tmax"]))
     reperes = sorted(dict(reperes).items())
-    if not reperes:
+    fins = [p["t"] + H for p in points] + [p["fin"] for p in periodes] + [a_heure(j["date"], 24) for j in jours]
+    if not fins:
         return []
-    fin_donnees = max([reperes[-1][0]] + [p["fin"] for p in periodes] + [a_heure(j["date"], 24) for j in jours])
+    fin_donnees = max(fins)
 
-    t = dt.datetime.now().replace(minute=0, second=0, microsecond=0) - 2 * H
-    while t.hour % 3 != 1:
-        t += H
+    t = dt.datetime.now().replace(minute=0, second=0, microsecond=0) - H
     lignes = []
     while t < fin_donnees:
         ligne = None
-        if t in exacts and exacts[t]["pas"] == 3:
-            p = exacts[t]
-            ligne = {k: p[k] for k in ("temp", "dir", "moy", "raf", "pluie", "hum", "ciel")}
+        avant = [p for p in points if p["t"] <= t and t - p["t"] < p["pas"] * H]  # point qui couvre cette heure
+        source = avant[-1] if avant else None
+        if source is None:  # debut du tableau : le point juste apres (moins de 3 h)
+            source = next((p for p in points if t < p["t"] <= t + 2 * H), None)
+        if source is not None:
+            ligne = {k: source.get(k) for k in ("temp", "dir", "moy", "raf", "hum", "ciel")}
             ligne["estime"] = False
-        elif t in exacts:  # pas de 1h (pluie a cumuler) ou de 6h (pluie a partager)
-            p = exacts[t]
-            ligne = {k: p[k] for k in ("temp", "dir", "moy", "raf", "hum", "ciel")}
-            if p["pas"] == 1:
-                autour = [exacts[t + k * H]["ciel"] for k in (-1, 0, 1) if t + k * H in exacts]
-                ligne["ciel"] = max(autour, key=lambda c: (FORCE_CIEL.index(code_ciel(c)), c == p["ciel"]))
-                ligne["pluie"] = round(sum(exacts[t - k * H]["pluie"] for k in range(3) if t - k * H in exacts), 1)
-                ligne["estime"] = False
-            else:
-                ligne["pluie"] = round(p["pluie"] / 2, 1)
-                ligne["estime"] = p["pluie"] > 0
+            # pluie : celle du point dont l'intervalle (t - pas, t] contient cette heure, partagee par heure
+            q = next((p for p in points if p["t"] - p["pas"] * H < t <= p["t"]), None)
+            ligne["pluie"] = round(q["pluie"] / q["pas"], 1) if q and q.get("pluie") is not None else None
         else:
-            ligne = {"pluie": None, "hum": None, "estime": True}
-            source = next((p for p in periodes if p["debut"] <= t < p["fin"]), None)
-            if source is None:
-                source = next((j for j in jours if j["date"] == t.date()), None)
-            if source is None:  # point le plus proche dans les 6h (ex. tendances Meteociel toutes les 6h)
-                proches = [p for p in points if abs((p["t"] - t).total_seconds()) <= 3 * 3600]
-                if proches:
-                    source = min(proches, key=lambda p: abs((p["t"] - t).total_seconds()))
-                    suivant = next((p for p in points if p["t"] > t and p["pas"] == 6), None)
-                    if suivant and suivant["t"] - t == 3 * H:
-                        ligne["pluie"] = round(suivant["pluie"] / 2, 1)
-                    ligne["hum"] = source.get("hum")
-            if source is None:
-                t += 3 * H
+            src = next((p for p in periodes if p["debut"] <= t < p["fin"]), None)
+            jour = None if src else next((j for j in jours if j["date"] == t.date()), None)
+            if src is None and jour is None:
+                t += H
                 continue
-            for k in ("dir", "moy", "raf", "ciel"):
-                ligne[k] = source.get(k)
-            if ligne["pluie"] is None and source.get("pluie_jour") is not None:
-                ligne["pluie"] = round(source["pluie_jour"] / 8, 1)  # total du jour partage sur 8 lignes de 3h
-            # temperature : celle que le site affiche pour cette periode (matin, apres-midi...) ;
-            # sinon ligne droite entre les deux reperes autour
-            if source in periodes and source.get("temp") is not None:
-                ligne["temp"] = source["temp"]
+            s_ = src or jour
+            ligne = {k: s_.get(k) for k in ("dir", "moy", "raf", "ciel")}
+            ligne["hum"] = None
+            ligne["pluie"] = round(jour["pluie_jour"] / 24, 1) if jour and jour.get("pluie_jour") is not None else None
+            if src and src.get("temp") is not None:
+                ligne["temp"] = src["temp"]
                 ligne["estime"] = False
-                avant = apres = None
-            else:
-                avant = [r for r in reperes if r[0] <= t]
-                apres = [r for r in reperes if r[0] > t]
-            if avant is None:
-                pass
-            elif avant and apres and (apres[0][0] - avant[-1][0]) <= 30 * H:
-                (t0, v0), (t1, v1) = avant[-1], apres[0]
-                ligne["temp"] = round(v0 + (v1 - v0) * (t - t0) / (t1 - t0), 1)
-            else:
-                ligne["temp"] = (avant[-1] if avant else apres[0])[1]
+            else:  # jour resume en min / max : ligne droite entre les deux reperes autour
+                ligne["estime"] = True
+                av = [r for r in reperes if r[0] <= t]
+                ap = [r for r in reperes if r[0] > t]
+                if av and ap and (ap[0][0] - av[-1][0]) <= 30 * H:
+                    (t0, v0), (t1, v1) = av[-1], ap[0]
+                    ligne["temp"] = round(v0 + (v1 - v0) * (t - t0) / (t1 - t0), 1)
+                elif av or ap:
+                    ligne["temp"] = (av[-1] if av else ap[0])[1]
+                else:
+                    t += H
+                    continue
         ligne["t"] = t.isoformat(timespec="minutes")
         ligne["code"] = code_ciel(ligne.get("ciel"))
         if ligne.get("pluie") is None:
@@ -500,7 +488,7 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
                 ligne["raf"] = round(ligne["moy"] * 1.5 / 5) * 5  # rafales estimees : 1,5 x le vent moyen
                 ligne["estime"] = True
         lignes.append(ligne)
-        t += 3 * H
+        t += H
     return lignes
 
 
