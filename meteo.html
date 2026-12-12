@@ -68,7 +68,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .quatre table.mc{width:100%}
 .mc-fenetre{position:relative;overflow:hidden;margin:0 auto;background:#fff}
 .mcvrai{overflow-x:hidden}
-.mc-fenetre iframe{position:absolute;width:1536px;height:1200px;border:0;pointer-events:none}
+.mc-fenetre iframe{position:absolute;width:1536px;height:1200px;border:0;pointer-events:none;transform-origin:0 0}
 .mc-bouton{font:600 12px Verdana,Arial,sans-serif;color:#000066;background:#aaaaff;border:1px solid #7070c0;border-radius:6px;padding:3px 8px;cursor:pointer}
 .bloc{background:#fff;min-width:0}
 .bloc-titre{background:#fff;color:#000066;font-family:Verdana,Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;padding:6px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -207,11 +207,13 @@ const MC_VUES={
   tend:{url:"https://www.meteociel.fr/tendances/10265/monoblet.htm",x:460,y:378,l:425,h:664,bouton:"◀ 3 premiers jours"}
 };
 let mcVue="prev";
+const MC_ECHELLE=0.82;  // tableau Meteociel un peu réduit, pour laisser la place aux 3 autres
 function vraiMeteociel(){
   const v=MC_VUES[mcVue];
-  return `<div class="bloc" style="min-width:${v.l+16}px"><div class="bloc-titre">Meteociel<span><button type="button" id="mcBouton" class="mc-bouton">${v.bouton}</button></span></div>
-    <div class="defile mcvrai"><div class="mc-fenetre" style="width:${v.l}px;height:${v.h}px">
-      <iframe src="${v.url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="left:-${v.x}px;top:-${v.y}px"></iframe>
+  const e=MC_ECHELLE;
+  return `<div class="bloc" style="min-width:${Math.ceil(v.l*e)+20}px"><div class="bloc-titre">Meteociel<span><button type="button" id="mcBouton" class="mc-bouton">${v.bouton}</button></span></div>
+    <div class="defile mcvrai"><div class="mc-fenetre" style="width:${Math.ceil(v.l*e)}px;height:${Math.ceil(v.h*e)}px">
+      <iframe src="${v.url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="left:-${v.x*e}px;top:-${v.y*e}px;transform:scale(${e})"></iframe>
     </div></div></div>`;
 }
 document.addEventListener("click",e=>{
