@@ -7,7 +7,7 @@
 
 ## Briques en service
 - `/` accueil.html : résumé météo 4 jours, cours or/argent/DJT/Bitcoin, dernière actu Trump.
-- `/meteo` meteo.html : 4 tableaux (Meteociel, Météo-France, Météo Agricole, Météo Languedoc sur Alès, sans rafales) en pas de 3 h (choix de Yanou : un site moins régulier est recopié sur les lignes qu'il couvre), vraie page Meteociel en iframe dessous, recherche d'un autre lieu (Open-Meteo). Données : recuperer_meteo.py → donnees.js. Météo-France : page « v3 » depuis le 10/12/2026 (si elle change encore, la colonne affiche « lu le … »).
+- `/meteo` meteo.html : 4 tableaux (Meteociel, Météo-France, Météo Agricole, Météo Languedoc sur Alès, sans rafales) en pas de 3 h (choix de Yanou : un site moins régulier est recopié sur les lignes qu'il couvre), colonne Meteociel = sa vraie page découpée en iframes (positions MC_DECOUPE dans meteo.html, à remesurer si leur site change), recherche d'un autre lieu (Open-Meteo). Données : recuperer_meteo.py → donnees.js. Météo-France : page « v3 » depuis le 10/12/2026 (si elle change encore, la colonne affiche « lu le … »).
 - `/investissements` : recuperer_bourse.py → bourse.js (prix du jour or/argent via Swissquote, DJT Yahoo, actus Trump) ; cryptos en direct (CoinGecko). Afficher les cours seulement, jamais de conseil.
 - `/musiques` : liens YouTube lus dans la page, rangés en dossiers ; liste dans musiques.json via l'API GitHub (variable Vercel GITHUB_TOKEN).
 - `/fil` fil.html + api/fil.js : « Mes chaînes », fil Telegram trié et résumé par Claude, lu dans le dépôt PRIVÉ github.com/jouanyanou-png/fil-maman (code dans le sous-dossier fil-maman/, ignoré par le dépôt public). Fermée jusqu'au jour J : voir PLAN-fil-telegram.md.
