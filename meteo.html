@@ -69,7 +69,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .mc-fenetre{position:relative;overflow:hidden;background:#fff;flex:none}
 .mc-ligne{display:flex}
 .mcvrai{overflow-x:hidden}
-.mc-fenetre iframe{position:absolute;width:1536px;height:1200px;border:0;pointer-events:none;transform-origin:0 0}
+.mc-fenetre iframe{position:absolute;width:1521px;height:1200px;border:0;pointer-events:none;transform-origin:0 0}
 .bloc{background:#fff;min-width:0}
 .bloc-titre{background:#fff;color:#000066;font-family:Verdana,Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;padding:6px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bloc-titre span{font-weight:normal;font-size:11px}
@@ -202,7 +202,7 @@ function v4(){
 // Meteociel bloque notre robot : on montre sa vraie page, découpée en morceaux et recollée :
 // colonnes Jour → Pluie + colonne Temps (sans humidité ni pression), les 3 premiers jours puis les tendances.
 // C'est le navigateur de la personne qui ouvre le site, comme une visite normale.
-// Positions dans leur page affichée sur 1536 px de large (mesurées le 12/12/2026) : [x début, x fin], [y début, y fin].
+// Positions dans leur page affichée sur 1521 px de large utiles (écran 1536 moins la barre de défilement, mesurées le 12/12/2026) : [x début, x fin], [y début, y fin].
 const MC_URL={prev:"https://www.meteociel.fr/previsions/10265/monoblet.htm",tend:"https://www.meteociel.fr/tendances/10265/monoblet.htm"};
 const MC_DECOUPE=[
   {page:"prev",y:[380,1097],cols:[[470,711],[831,876]]},
