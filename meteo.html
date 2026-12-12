@@ -67,6 +67,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .quatre{display:grid;grid-template-columns:repeat(4,auto);justify-content:stretch;gap:10px}  /* la place libre est partagée entre les 4 tableaux */
 .quatre table.mc{width:100%}
 .mc-fenetre{position:relative;overflow:hidden;margin:0 auto;background:#fff}
+.mcvrai{overflow-x:hidden}
 .mc-fenetre iframe{position:absolute;width:1536px;height:1200px;border:0;pointer-events:none}
 .mc-bouton{font:600 12px Verdana,Arial,sans-serif;color:#000066;background:#aaaaff;border:1px solid #7070c0;border-radius:6px;padding:3px 8px;cursor:pointer}
 .bloc{background:#fff;min-width:0}
@@ -208,7 +209,7 @@ const MC_VUES={
 let mcVue="prev";
 function vraiMeteociel(){
   const v=MC_VUES[mcVue];
-  return `<div class="bloc"><div class="bloc-titre">Meteociel<span><button type="button" id="mcBouton" class="mc-bouton">${v.bouton}</button></span></div>
+  return `<div class="bloc" style="min-width:${v.l+16}px"><div class="bloc-titre">Meteociel<span><button type="button" id="mcBouton" class="mc-bouton">${v.bouton}</button></span></div>
     <div class="defile mcvrai"><div class="mc-fenetre" style="width:${v.l}px;height:${v.h}px">
       <iframe src="${v.url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="left:-${v.x}px;top:-${v.y}px"></iframe>
     </div></div></div>`;
