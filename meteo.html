@@ -232,7 +232,9 @@ function ajusterTaille(){
   q.style.zoom=1; hauteurs(1);
   // 2) on mesure la largeur réelle des 4 tableaux et on les agrandit (ou rétrécit) pour prendre toute la largeur, sans déborder
   const blocs=q.children, dispo=q.parentElement.clientWidth;
+  q.style.gridTemplateColumns="repeat(4,max-content)";   // mesure à la taille naturelle des tableaux
   const besoin=blocs[blocs.length-1].getBoundingClientRect().right-blocs[0].getBoundingClientRect().left;
+  q.style.gridTemplateColumns="";
   const z=Math.min(1.8,(dispo-8)/besoin);
   q.style.zoom=z; hauteurs(z);
 }
