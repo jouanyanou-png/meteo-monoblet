@@ -316,53 +316,65 @@ def ciel_par_heure_mf(pg):
 
 
 def meteofrance():
+    """Page « v3 » de Météo-France (depuis le 10/12/2026) : une carte par jour (15 jours),
+    et pour aujourd'hui et demain une barre d'heures ; cliquer une heure affiche son détail en grand."""
     from playwright.sync_api import sync_playwright
+    entier = lambda txt: int(re.search(r"-?\d+", txt).group(0)) if txt and re.search(r"-?\d+", txt) else None
+    lire_heure = ("() => { const h = document.querySelector('.mf-hero'); if (!h) return null;"
+                  " const q = s => h.querySelector(s)?.textContent.trim() || '';"
+                  " return {ciel: q('.mf-hero__desc'), temp: q('.mf-hero__value'), texte: h.innerText}; }")
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(locale="fr-FR", user_agent=UA)
         pg.goto(URL_MF, wait_until="domcontentloaded", timeout=90000)
-        pg.wait_for_selector("#atmogramme_time_picker li.day", timeout=60000)
-        aujourdhui = pg.inner_html("#atmogramme_time_picker")
-        # fenetre des cookies : on refuse, sinon on la retire de la page
-        try:
+        pg.wait_for_selector(".mf-day-carousel__card", timeout=60000)
+        try:  # fenetre des cookies : on refuse, sinon on la retire de la page
             pg.click("#didomi-notice-disagree-button, .didomi-continue-without-agreeing", timeout=3000)
         except Exception:
             pass
         pg.evaluate("document.getElementById('didomi-host')?.remove(); document.body.style.overflow='auto'")
-        heures = ciel_par_heure_mf(pg)
-        pg.click("#msc_tomorrow")
-        pg.wait_for_timeout(2500)
-        demain = pg.inner_html("#atmogramme_time_picker")
-        pg.click("#msc_15D")
-        pg.wait_for_timeout(2500)
-        quinze = pg.inner_html("#atmogramme_time_picker")
+        cartes = pg.inner_html(".mf-day-carousel__track")
+        jours = []
+        for it in re.findall(r'<li class="mf-day-carousel__item">(.*?)</li>', cartes, re.S):
+            dom = re.search(r'__dom">(\d+)', it)
+            tmin = re.search(r'__t-min">(-?\d+)', it)
+            tmax = re.search(r'__t-max">(-?\d+)', it)
+            if not (dom and tmin and tmax):
+                continue
+            ciel = re.search(r'class="mf-day-carousel__weather"[^>]*alt="([^"]*)"', it)
+            dirv = re.search(r'wind-arrow"[^>]*alt="(\d+)"', it)
+            moy = re.search(r'wind-speed">(\d+)', it)
+            raf = re.search(r'__gust">(\d+)', it)
+            jours.append({
+                "date": date_du_jour(int(dom.group(1))), "tmin": float(tmin.group(1)), "tmax": float(tmax.group(1)),
+                "dir": float(dirv.group(1)) if dirv else None,
+                "moy": float(moy.group(1)) if moy else None, "raf": float(raf.group(1)) if raf else None,
+                "ciel": ciel.group(1) if ciel else "",
+            })
+        # heure par heure : aujourd'hui et demain (cartes 1 et 2), seulement les heures de notre grille (1h, 4h, 7h...)
+        periodes = []
+        for i, jour in enumerate(jours[:2]):
+            pg.query_selector_all(".mf-day-carousel__card")[i].click()
+            pg.wait_for_timeout(1500)
+            for pill in pg.query_selector_all(".mf-hourly-rail__pill"):
+                m = re.match(r"\s*(\d+)\s*H", pill.inner_text())
+                if not m or int(m.group(1)) % 3 != 1:
+                    continue  # « Maintenant » ou heure hors grille
+                pill.click(force=True)
+                pg.wait_for_timeout(300)
+                d = pg.evaluate(lire_heure)
+                if not d or entier(d["temp"]) is None:
+                    continue
+                vent = re.search(r"Vent\s*(\d+)", d["texte"])
+                raf = re.search(r"Rafales\s*(\d+)", d["texte"])
+                t = a_heure(jour["date"], int(m.group(1)))
+                periodes.append({"debut": t, "fin": t + H, "temp": float(entier(d["temp"])), "dir": jour["dir"],
+                                 "moy": float(vent.group(1)) if vent else None,
+                                 "raf": float(raf.group(1)) if raf else None, "ciel": d["ciel"]})
         b.close()
-    periodes = {p["debut"]: p for p in periodes_mf(aujourdhui) + periodes_mf(demain)}
-    # dessin heure par heure (onglet « Par heure ») : prioritaire sur le résumé matin / après-midi...
-    par_heure = []
-    for t, ciel in heures.items():
-        p6 = next((p for p in periodes.values() if p["debut"] <= t < p["fin"]), None)
-        if p6:
-            par_heure.append(dict(p6, debut=t, fin=t + H, ciel=ciel))
-    jours = []
-    for it in re.findall(r'<li class="period_item[^"]*"[^>]*>(.*?)</li>', quinze, re.S):
-        per = re.search(r'<div class="period upper">(.*?)</div>', it, re.S)
-        tmin = re.search(r'class="min">(-?\d+)', it)
-        tmax = re.search(r'class="max">(-?\d+)', it)
-        if not (per and tmin and tmax):
-            continue
-        ciel = re.search(r'alt="((?!Vent)[^"]+)"', it)
-        dirv = re.search(r'alt="Vent (\w+)"', it)
-        moy = re.search(r"<strong>(\d+)</strong>", it)
-        raf = re.search(r'rafales_speed[^>]*>(\d+)', it)
-        jours.append({
-            "date": date_du_jour(int(re.search(r"(\d+)", texte(per.group(1))).group(1))),
-            "tmin": float(tmin.group(1)), "tmax": float(tmax.group(1)),
-            "dir": dir_en_degres(dirv.group(1)) if dirv else None,
-            "moy": float(moy.group(1)) if moy else None, "raf": float(raf.group(1)) if raf else None,
-            "ciel": ciel.group(1) if ciel else "",
-        })
-    return {"periodes": par_heure + sorted(periodes.values(), key=lambda p: p["debut"]), "jours": jours}
+    if not jours:
+        raise ValueError("Météo-France : aucune carte de jour lue (page encore changée ?)")
+    return {"periodes": periodes, "jours": jours}
 
 
 # ---------------------------------------------------------- Meteo Languedoc
