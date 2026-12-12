@@ -64,7 +64,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .note{color:var(--muted);font-size:.85rem;text-align:center}
 .wrap.large{max-width:none}
 .scroll{overflow-x:auto}
-.quatre{display:grid;grid-template-columns:repeat(4,max-content);justify-content:center;gap:10px}
+.quatre{display:grid;grid-template-columns:repeat(4,auto);justify-content:stretch;gap:10px}  /* la place libre est partagée entre les 4 tableaux */
+.quatre table.mc{width:100%}
 .bloc{background:#fff;min-width:0}
 .bloc-titre{background:#fff;color:#000066;font-family:Verdana,Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;padding:6px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bloc-titre span{font-weight:normal;font-size:11px}
@@ -164,7 +165,7 @@ function tableau(id,nom,src){
   const nbJours=new Set(L.map(l=>l.t.slice(0,10))).size;
   let h=`<div class="bloc"><div class="bloc-titre">${nom}<span>${src.lieu?src.lieu+" · ":""}${src.erreur?"site non lu":nbJours+" jours"}${src.ancien?" · lu à "+src.ancien.slice(11,16).replace(":","h"):""}</span></div><div class="defile" data-id="${id}">`;
   if(!L.length) return h+`<div class="err" style="margin:8px">Ce site n'a pas pu être lu cette fois-ci.</div></div></div>`;
-  h+=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td><td colspan="${1+avecDir+avecRaf}">Vent km/h</td><td rowspan="2">Pluie<br>sur 3h</td>${avecHum?`<td rowspan="2" title="Humidité">Hum.</td>`:""}<td rowspan="2">Temps</td></tr><tr class="tete">${avecDir?"<td>dir.</td>":""}<td>moy.</td>${avecRaf?"<td>raf.</td>":""}</tr></thead><tbody>`;
+  h+=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td>${avecDir||avecRaf?`<td colspan="${1+avecDir+avecRaf}">Vent km/h</td>`:`<td rowspan="2">Vent<br>km/h</td>`}<td rowspan="2">Pluie<br>sur 3h</td>${avecHum?`<td rowspan="2" title="Humidité">Hum.</td>`:""}<td rowspan="2">Temps</td></tr><tr class="tete">${avecDir?"<td>dir.</td>":""}${avecDir||avecRaf?"<td>moy.</td>":""}${avecRaf?"<td>raf.</td>":""}</tr></thead><tbody>`;
   const parJour={}; L.forEach(l=>{const j=l.t.slice(0,10); parJour[j]=(parJour[j]||0)+1;});
   const v5=x=>x==null?"--":Math.round(x/5)*5;
   let prec="", n=-1;
