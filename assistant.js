@@ -5,7 +5,7 @@ const Assistant=(function(){
   const jourDe=l=>l.t.slice(0,10);
   const heure=l=>+l.t.slice(11,13);
   const r=Math.round;
-  const pleut=l=>l.pluie!=null&&l.pluie>=0.1;  // mm en 1 heure
+  const pleut=l=>l.pluie!=null&&l.pluie>=0.3;
 
   function nomJour(j){
     const auj=new Date(); auj.setHours(12,0,0,0);
@@ -73,7 +73,7 @@ const Assistant=(function(){
     for(const [j,ls] of groupe(L)){
       const p=ls.filter(pleut); if(!p.length){ out.push(`${Maj(nomJour(j))} : sec.`); continue; }
       const tot=p.reduce((s,l)=>s+l.pluie,0), max=p.reduce((a,b)=>b.pluie>a.pluie?b:a);
-      out.push(`${Maj(nomJour(j))} : pluie, environ ${tot.toFixed(tot<10?1:0).replace(".",",")} mm, surtout ${moment(heure(max))}${max.pluie>=1.5?" (forte)":""}.`);
+      out.push(`${Maj(nomJour(j))} : pluie, environ ${tot.toFixed(tot<10?1:0).replace(".",",")} mm, surtout ${moment(heure(max))}${max.pluie>=4?" (forte)":""}.`);
     }
     return "Oui.\n"+out.join("\n")+accordPhrase(L);
   }
@@ -153,17 +153,17 @@ const Assistant=(function(){
     if(/merci/.test(q)) return "Avec plaisir !";
     if(/dans \d+ (semaines|mois)|dans (deux|trois|quinze) (semaines|jours)|mois prochain|l an prochain|noel|nouvel an/.test(q)) return "C'est trop loin : les prévisions vont au plus à "+[...new Set(L.map(jourDe))].length+" jours.";
     if(/^(bonjour|salut|coucou|hello)\b/.test(q)&&q.length<15) return "Bonjour ! "+AIDE;
-    if(/d accord|desaccord|pourquoi|differ|se trompe|fiable|croire/.test(q)) return desaccord(P.lignes||parDefaut(48));
-    if(/(promen|promn|prome|balad|marche|randon|rando|sortir|sortie|velo|courses|marche|chien|footing|courir|pique[ -]?nique)/.test(q)&&!/quel jour|meilleur|quand/.test(q)) return sortie(P.lignes||parDefaut(48),mot);
-    if(/linge|lin?ge|etend|etan|secher|lessive|sechage/.test(q)) return linge(P.lignes||parDefaut(48),mot);
+    if(/d accord|desaccord|pourquoi|differ|se trompe|fiable|croire/.test(q)) return desaccord(P.lignes||parDefaut(16));
+    if(/(promen|promn|prome|balad|marche|randon|rando|sortir|sortie|velo|courses|marche|chien|footing|courir|pique[ -]?nique)/.test(q)&&!/quel jour|meilleur|quand/.test(q)) return sortie(P.lignes||parDefaut(16),mot);
+    if(/linge|lin?ge|etend|etan|secher|lessive|sechage/.test(q)) return linge(P.lignes||parDefaut(16),mot);
     if(/quel jour|meilleur|quand .*(jardin|planter|tondre|sortir|promen|travaux|bricol)|jardin|planter|tondre|potager|tailler|semer|(promen|promn|prome|balad|marche|randon|rando|sortir|sortie|velo|courses|marche|chien|footing|courir|pique[ -]?nique)/.test(q)&&!/arros/.test(q))
       return P.lignes&&P.lignes.length&&!/quel jour|meilleur|quand/.test(q) ? general(P.lignes,mot)+"\n"+(P.lignes.some(pleut)?"Pas idéal pour le jardin à cause de la pluie.":"Bon pour le jardin.") : meilleurJour(P.lignes||L,/(promen|promn|prome|balad|marche|randon|rando|sortir|sortie|velo|courses|marche|chien|footing|courir|pique[ -]?nique)/.test(q)?"sortir":"le jardin");
-    if(/arros/.test(q)){ const pl=(P.lignes||parDefaut(48)).filter(pleut); return pl.length?`Pas besoin d'arroser : la pluie s'en charge (${pl.reduce((s,l)=>s+l.pluie,0).toFixed(1).replace(".",",")} mm prévus).`:"Oui, pas de pluie prévue : il faudra arroser."; }
-    if(/gel|geler|givre|gelee|jel/.test(q)) return gel(P.lignes||L.slice(0,168),P.mot||"cette semaine");
-    if(/pleu|plui|plu |parapluie|averse|orage|mouill/.test(q)) return pluie(P.lignes||parDefaut(48),mot);
-    if(/vent|van |rafale|mistral|tramontane|souffl/.test(q)) return vent(P.lignes||parDefaut(48),mot);
-    if(/temperature|degre|chaud|froid|chaleur|couvrir|manteau|habill/.test(q)) return temperature(P.lignes||parDefaut(48),mot);
-    if(/temps|meteo|prevision|beau|soleil|fera/.test(q)||P.lignes) return general(P.lignes||parDefaut(72),mot);
+    if(/arros/.test(q)){ const pl=(P.lignes||parDefaut(16)).filter(pleut); return pl.length?`Pas besoin d'arroser : la pluie s'en charge (${pl.reduce((s,l)=>s+l.pluie,0).toFixed(1).replace(".",",")} mm prévus).`:"Oui, pas de pluie prévue : il faudra arroser."; }
+    if(/gel|geler|givre|gelee|jel/.test(q)) return gel(P.lignes||L.slice(0,56),P.mot||"cette semaine");
+    if(/pleu|plui|plu |parapluie|averse|orage|mouill/.test(q)) return pluie(P.lignes||parDefaut(16),mot);
+    if(/vent|van |rafale|mistral|tramontane|souffl/.test(q)) return vent(P.lignes||parDefaut(16),mot);
+    if(/temperature|degre|chaud|froid|chaleur|couvrir|manteau|habill/.test(q)) return temperature(P.lignes||parDefaut(16),mot);
+    if(/temps|meteo|prevision|beau|soleil|fera/.test(q)||P.lignes) return general(P.lignes||parDefaut(24),mot);
     return "Je n'ai pas compris, désolé.\n"+AIDE;
   }
   return {repondre};

@@ -164,7 +164,7 @@ function tableau(id,nom,src){
   const nbJours=new Set(L.map(l=>l.t.slice(0,10))).size;
   let h=`<div class="bloc"><div class="bloc-titre">${nom}<span>${src.lieu?src.lieu+" · ":""}${src.erreur?"site non lu":nbJours+" jours"}${src.ancien?" · lu à "+src.ancien.slice(11,16).replace(":","h"):""}</span></div><div class="defile" data-id="${id}">`;
   if(!L.length) return h+`<div class="err" style="margin:8px">Ce site n'a pas pu être lu cette fois-ci.</div></div></div>`;
-  h+=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td><td colspan="${1+avecDir+avecRaf}">Vent km/h</td><td rowspan="2">Pluie<br>sur 1h</td>${avecHum?`<td rowspan="2" title="Humidité">Hum.</td>`:""}<td rowspan="2">Temps</td></tr><tr class="tete">${avecDir?"<td>dir.</td>":""}<td>moy.</td>${avecRaf?"<td>raf.</td>":""}</tr></thead><tbody>`;
+  h+=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td><td colspan="${1+avecDir+avecRaf}">Vent km/h</td><td rowspan="2">Pluie<br>sur 3h</td>${avecHum?`<td rowspan="2" title="Humidité">Hum.</td>`:""}<td rowspan="2">Temps</td></tr><tr class="tete">${avecDir?"<td>dir.</td>":""}<td>moy.</td>${avecRaf?"<td>raf.</td>":""}</tr></thead><tbody>`;
   const parJour={}; L.forEach(l=>{const j=l.t.slice(0,10); parJour[j]=(parJour[j]||0)+1;});
   const v5=x=>x==null?"--":Math.round(x/5)*5;
   let prec="", n=-1;
@@ -280,13 +280,14 @@ afficher(); donneesEnLigne(); setInterval(()=>{const c=document.getElementById("
         "&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m"+
         "&models="+MODELES.map(m=>m[0]).join(",")+"&timezone=Europe%2FParis&forecast_days=10";
       const d=await (await fetch(u)).json(), H=d.hourly; if(!H) throw new Error("pas de données");
-      const maintenant=Date.now()-36e5, sources={};
+      const maintenant=Date.now()-3*36e5, sources={};
       for(const [m] of MODELES){
         const v=k=>H[k+"_"+m]||[], T=v("temperature_2m"), P=v("precipitation");
         const lignes=[];
         H.time.forEach((t,i)=>{
-          if(new Date(t)<maintenant||T[i]==null) return;   // une ligne par heure, comme le tableau de Monoblet
-          lignes.push({t,temp:T[i],pluie:P[i]??null,moy:v("wind_speed_10m")[i],raf:v("wind_gusts_10m")[i],dir:v("wind_direction_10m")[i],code:v("weather_code")[i]});
+          if(+t.slice(11,13)%3!==1||new Date(t)<maintenant||T[i]==null) return;   // une ligne toutes les 3 h, comme les sites
+          const pl=[P[i],P[i-1],P[i-2]].filter(x=>x!=null);
+          lignes.push({t,temp:T[i],pluie:pl.length?pl.reduce((a,b)=>a+b,0):null,moy:v("wind_speed_10m")[i],raf:v("wind_gusts_10m")[i],dir:v("wind_direction_10m")[i],code:v("weather_code")[i]});
         });
         sources[m]={lignes};
       }

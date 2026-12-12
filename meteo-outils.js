@@ -67,8 +67,8 @@ function icone(code,heure){
 const SOURCES=[["meteociel","Meteociel"],["meteofrance","Météo-France"],["agricole","Météo Agricole"],["languedoc","Météo Languedoc"]];
 
 // ---------- Moyenne des 4 météos ----------
-// pluie sans mm (Météo-France, Météo Languedoc) : quantité approchée sur 1h
-const MM_NIVEAU={"sec":0,"faible":0.2,"modérée":0.7,"forte":1.7,"orage":1.7,"neige":0.3};
+// pluie sans mm (Météo-France, Météo Languedoc) : quantité approchée sur 3h
+const MM_NIVEAU={"sec":0,"faible":0.5,"modérée":2,"forte":5,"orage":5,"neige":1};
 // Ciel de la moyenne (règle choisie par Yanou le 08/12/2026) : pas de vote, une vraie moyenne.
 // - nuages : note par site (soleil 0, petit nuage 1, gros nuage avec soleil 2, tout gris 3 ; brouillard ou pluie comptent 3),
 //   moyenne arrondie -> image la plus proche
@@ -136,7 +136,7 @@ function couleurMoy(v){v=v??0;
 function couleurRaf(v){v=v??0;
   if(v<2.5) return "#FFFFFF"; if(v<10) return "#97E6FF"; if(v<22.5) return "#33CCFF"; if(v<32.5) return "#0099FF"; if(v<45) return "#00FF99"; if(v<60) return "#FFFF09"; return "#FF9900";}
 function couleurPluie(mm){
-  if(mm<0.1) return null; if(mm<0.4) return "#aaffff"; if(mm<0.7) return "#88d8d8"; if(mm<1.2) return "#55cccc"; return "#0050aa";}  // mm en 1 heure
+  if(mm<0.2) return null; if(mm<1) return "#aaffff"; if(mm<2) return "#88d8d8"; if(mm<3.5) return "#55cccc"; return "#0050aa";}
 function couleurHum(h){
   if(h<50) return "#aaaab0"; if(h<65) return "#a0a0a0"; if(h<75) return "#959595"; if(h<85) return "#909090"; if(h<95) return "#858585"; return "#808080";}
 const texteSur=c=>["#0050aa","#CC0000"].includes(c)?"#ffffff":"#000066";
@@ -148,7 +148,7 @@ const COULEUR_ACCORD={"oui":"#66FF66","plutôt":"#FFFF09","non":"#FF9900"};
 function tableMoyenne(L,total){
   const parJour={}; L.forEach(l=>{const j=l.t.slice(0,10); parJour[j]=(parJour[j]||0)+1;});
   const v5r=x=>x==null?"--":Math.round(x/5)*5;
-  let c=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td><td colspan="3">Vent km/h</td><td rowspan="2">Pluie<br>sur 1h</td><td rowspan="2">Temps</td><td rowspan="2">D'accord ?</td></tr>
+  let c=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td><td colspan="3">Vent km/h</td><td rowspan="2">Pluie<br>sur 3h</td><td rowspan="2">Temps</td><td rowspan="2">D'accord ?</td></tr>
     <tr class="tete"><td>dir.</td><td>moy.</td><td>raf.</td></tr></thead><tbody>`;
   let prec="", n=-1;
   L.forEach(x=>{

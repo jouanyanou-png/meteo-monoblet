@@ -150,7 +150,7 @@ function resumeMeteo(){
   document.getElementById("meteoMaj").textContent="Moyenne des 4 sites · lue à "+heureCourte(D.maj);
   const now=Date.now();
   ici=L.reduce((a,b)=>Math.abs(new Date(b.t)-now)<Math.abs(new Date(a.t)-now)?b:a);
-  const Lt=L.filter(l=>new Date(l.t)>=now-36e5);
+  const Lt=L.filter(l=>new Date(l.t)>=now-3*36e5);
   boite.innerHTML=`${DEFS_ICONES}<div class="moy">${tableMoyenne(Lt,4)}</div>
     <div class="legende">Meteociel, Météo-France, Météo Agricole et Météo Languedoc · fais défiler pour les jours suivants</div>`;
   chiffres();
