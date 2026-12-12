@@ -358,9 +358,14 @@ def meteofrance():
             pg.query_selector_all(".mf-day-carousel__card")[i].click()
             pg.wait_for_timeout(1500)
             for pill in pg.query_selector_all(".mf-hourly-rail__pill"):
-                m = re.match(r"\s*(\d+)\s*H", pill.inner_text())
-                if not m:
-                    continue  # « Maintenant »
+                txt = pill.inner_text()
+                m = re.match(r"\s*(\d+)\s*H", txt)
+                if m:
+                    heure = int(m.group(1))
+                elif i == 0 and txt.strip().startswith("Maintenant"):
+                    heure = dt.datetime.now().hour  # case « Maintenant » = l'heure en cours
+                else:
+                    continue
                 pill.click(force=True)
                 pg.wait_for_timeout(250)
                 d = pg.evaluate(lire_heure)
@@ -368,7 +373,7 @@ def meteofrance():
                     continue
                 vent = re.search(r"Vent\s*(\d+)", d["texte"])
                 raf = re.search(r"Rafales\s*(\d+)", d["texte"])
-                t = a_heure(jour["date"], int(m.group(1)))
+                t = a_heure(jour["date"], heure)
                 periodes.append({"debut": t, "fin": t + H, "temp": float(entier(d["temp"])), "dir": jour["dir"],
                                  "moy": float(vent.group(1)) if vent else None,
                                  "raf": float(raf.group(1)) if raf else None, "ciel": d["ciel"]})
@@ -427,7 +432,7 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
         return []
     fin_donnees = max(fins)
 
-    t = dt.datetime.now().replace(minute=0, second=0, microsecond=0) - H
+    t = dt.datetime.now().replace(minute=0, second=0, microsecond=0)  # a partir de l'heure en cours
     lignes = []
     while t < fin_donnees:
         ligne = None
