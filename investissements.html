@@ -190,10 +190,12 @@ function dessinerCourbe(A){
 function afficherCours(){
   document.getElementById("cours").innerHTML=ACTIFS.map(carteCours).join("");
   ACTIFS.forEach(dessinerCourbe);
-  document.querySelectorAll(".plages button").forEach(bt=>bt.onclick=()=>{
-    plageChoisie[bt.dataset.id]=bt.dataset.p;
-    bt.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===bt));
-    dessinerCourbe(ACTIFS.find(a=>a.id===bt.dataset.id));
+  // une durée choisie sur un cours change les 3 graphiques en même temps (demande de Yanou, 15/12/2026)
+  const boutons=document.querySelectorAll("#cours .plages button");
+  boutons.forEach(bt=>bt.onclick=()=>{
+    ACTIFS.forEach(a=>plageChoisie[a.id]=bt.dataset.p);
+    boutons.forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===bt.dataset.p));
+    ACTIFS.forEach(dessinerCourbe);
   });
 }
 window.addEventListener("resize",()=>{ACTIFS.forEach(dessinerCourbe); if(cryptoOuverte) afficherCryptos();});
