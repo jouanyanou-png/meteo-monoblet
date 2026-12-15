@@ -1,5 +1,5 @@
 # État : 03-tableau-de-bord-maman
-> Mis à jour le 12/12/2026
+> Mis à jour le 15/12/2026
 
 ## En cours
 - 5 briques en ligne : accueil, météo, investissements, musiques, « Mes chaînes » (/fil, fermée jusqu'au jour J).
@@ -9,9 +9,13 @@
   - Pas de 3 h gardé ; version heure par heure dans la branche git `version-heure-par-heure`.
   - Meteociel bloque toujours le robot : la colonne Meteociel montre sa vraie page découpée et recollée (sans humidité ni pression, 3 jours + tendances = 10 jours), défile avec les autres. La moyenne de l'accueil garde le secours GFS.
   - Les 4 tableaux se partagent toute la largeur de l'écran.
+  - Vérifié le 15/12 contre les sites (Météo-France, Agricole, Languedoc) : températures, icônes et vent correspondent.
+  - Vérif quotidienne vers 18 h 35 jusqu'au 29/12 (tâche de ce terminal, s'arrête s'il est fermé), notes dans verif-meteo.md.
 - Accueil, investissements, voix, dictée : inchangés (voir ETAT précédent dans le journal du 08/12).
 
 ## Prochaine étape
+- Lire le bilan de verif-meteo.md le 29/12.
+- Icône « couvert et averses » : montre un petit soleil (non corrigé, à décider si ça gêne).
 - Retour de sa mère sur la météo corrigée et le tableau Meteociel découpé.
 - Si Meteociel change sa mise en page, la découpe se décale : remesurer (positions dans MC_DECOUPE, meteo.html).
 - Décider : Météo Agricole, dessin exact de l'heure (comme le site) ou le plus nuageux des 3 heures (règle actuelle) ?
