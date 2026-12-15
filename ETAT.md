@@ -10,8 +10,10 @@
   - Meteociel bloque toujours le robot : la colonne Meteociel montre sa vraie page découpée et recollée (sans humidité ni pression, 3 jours + tendances = 10 jours), défile avec les autres. La moyenne de l'accueil garde le secours GFS.
   - Les 4 tableaux se partagent toute la largeur de l'écran.
   - Vérifié le 15/12 contre les sites (Météo-France, Agricole, Languedoc) : températures, icônes et vent correspondent.
+  - Voyant dans le titre de chaque tableau (15/12) : vert à jour, orange ancien, rouge en panne ; Meteociel « en direct ».
   - Vérif quotidienne vers 18 h 35 jusqu'au 29/12 (tâche de ce terminal, s'arrête s'il est fermé), notes dans verif-meteo.md.
-- Accueil, investissements, voix, dictée : inchangés (voir ETAT précédent dans le journal du 08/12).
+- Investissements (15/12) : barre « Les 3 graphiques » au-dessus (durée pour or, argent, DJT ensemble), boutons de chaque carte indépendants.
+- Accueil, voix, dictée : inchangés (voir ETAT précédent dans le journal du 08/12).
 
 ## Prochaine étape
 - Lire le bilan de verif-meteo.md le 29/12.
