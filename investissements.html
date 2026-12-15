@@ -40,6 +40,9 @@ h2 small{font-size:14px;font-weight:400;color:var(--pale)}
 .plages{display:flex;gap:6px;margin:10px 0 4px}
 .plages button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font:14px system-ui;cursor:pointer;color:var(--encre)}
 .plages button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.plages.general{align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.plages.general span{font-weight:700;font-size:16px;margin-right:4px}
+.plages.general button{font-size:16px;padding:8px 16px;border-radius:10px}
 .graph{position:relative}
 .graph svg{display:block;width:100%;height:190px;overflow:visible}
 .bulle{position:absolute;pointer-events:none;background:#111827;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%);display:none}
@@ -80,6 +83,7 @@ table.crypto{width:100%;border-collapse:collapse;font-size:17px}
   </header>
 
   <h2>Cours <small>graphique : passe la souris dessus pour voir le prix d'un jour</small></h2>
+  <div class="plages general" id="plagesGeneral" role="group" aria-label="Durée pour les 3 graphiques"><span>Les 3 graphiques :</span></div>
   <div class="cours" id="cours"></div>
 
   <h2>Cryptomonnaies <small id="cryptoInfo">mis à jour toutes les minutes</small></h2>
@@ -190,13 +194,22 @@ function dessinerCourbe(A){
 function afficherCours(){
   document.getElementById("cours").innerHTML=ACTIFS.map(carteCours).join("");
   ACTIFS.forEach(dessinerCourbe);
-  // une durée choisie sur un cours change les 3 graphiques en même temps (demande de Yanou, 15/12/2026)
-  const boutons=document.querySelectorAll("#cours .plages button");
+  // 2 modes (Yanou, 15/12/2026) : les boutons d'une carte ne changent que ce cours ;
+  // la barre générale au-dessus change les 3 graphiques en même temps
+  const boutons=document.querySelectorAll("#cours .plages button"), G=document.getElementById("plagesGeneral");
+  const general=()=>{const p=plageChoisie[ACTIFS[0].id];const meme=ACTIFS.every(a=>plageChoisie[a.id]===p);
+    G.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",meme&&x.dataset.p===p));};
   boutons.forEach(bt=>bt.onclick=()=>{
-    ACTIFS.forEach(a=>plageChoisie[a.id]=bt.dataset.p);
-    boutons.forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===bt.dataset.p));
-    ACTIFS.forEach(dessinerCourbe);
+    plageChoisie[bt.dataset.id]=bt.dataset.p;
+    bt.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===bt));
+    dessinerCourbe(ACTIFS.find(a=>a.id===bt.dataset.id)); general();
   });
+  G.querySelectorAll("button").forEach(x=>x.remove());
+  PLAGES.forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.dataset.p=k;b.textContent=l;
+    b.onclick=()=>{ACTIFS.forEach(a=>plageChoisie[a.id]=k);
+      boutons.forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===k));ACTIFS.forEach(dessinerCourbe);general();};
+    G.appendChild(b);});
+  general();
 }
 window.addEventListener("resize",()=>{ACTIFS.forEach(dessinerCourbe); if(cryptoOuverte) afficherCryptos();});
 
