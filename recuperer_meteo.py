@@ -546,6 +546,7 @@ def main():
     except Exception:
         avant = {"sources": {}}
     for nom, f in [("meteociel", meteociel), ("meteofrance", meteofrance), ("agricole", agricole), ("languedoc", languedoc)]:
+        secours = False
         try:
             try:
                 brut = f()
@@ -553,13 +554,17 @@ def main():
                 if nom == "meteociel":  # site qui filtre les robots : on n'insiste pas, on prend le meme modele ailleurs
                     print(f"{nom}: non lu ({e1}), secours GFS Open-Meteo", file=sys.stderr)
                     brut = gfs_openmeteo()
+                    secours = True
                 else:
                     print(f"{nom}: 1er essai rate ({e1}), on reessaie", file=sys.stderr)
                     brut = f()
             lignes = uniformiser(brut.get("points", ()), brut.get("periodes", ()), brut.get("jours", ()),
                                  rafales_cachees_si_faibles=(nom == "meteofrance"),
                                  sans_rafales=(nom == "languedoc"))
-            resultat["sources"][nom] = {"lignes": lignes, "lieu": brut.get("lieu")}
+            # "lu" : heure de la derniere lecture reussie (voyant vert/orange/rouge de la page meteo)
+            resultat["sources"][nom] = {"lignes": lignes, "lieu": brut.get("lieu"), "lu": resultat["maj"]}
+            if secours:
+                resultat["sources"][nom]["secours"] = True
             jours = len({l["t"][:10] for l in lignes})
             print(f"{nom}: {len(lignes)} lignes, {jours} jours")
         except Exception as e:
@@ -571,8 +576,9 @@ def main():
                 limite = (dt.datetime.now() - dt.timedelta(hours=3)).isoformat(timespec="minutes")
                 garde = [l for l in vieux["lignes"] if l["t"] >= limite]
                 if garde:
-                    resultat["sources"][nom] = {"lignes": garde, "lieu": vieux.get("lieu"),
-                                                "ancien": vieux.get("ancien") or avant.get("maj")}
+                    lu = vieux.get("lu") or vieux.get("ancien") or avant.get("maj")
+                    resultat["sources"][nom] = {"lignes": garde, "lieu": vieux.get("lieu"), "ancien": lu, "lu": lu,
+                                                "erreur": resultat["sources"][nom]["erreur"]}
                     print(f"{nom}: on garde la lecture de {resultat['sources'][nom]['ancien']}")
     js = "window.DONNEES = " + json.dumps(resultat, ensure_ascii=False).replace("<", "\\u003c") + ";\n"
     SORTIE.write_text(js, encoding="utf-8")

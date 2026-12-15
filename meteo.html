@@ -163,11 +163,21 @@ function celluleNiveau(n){
   if(!n||n==="sec") return `<td class="c">--</td>`;
   const c=NIVEAUX[n]; return `<td class="c" style="background:${c};color:${texteSur(c)}">${n}</td>`;
 }
+// Voyant de chaque source (15/12/2026) : vert = lu il y a moins de 3 h, orange = lecture plus ancienne gardée, rouge = rien à afficher
+function voyant(src){
+  const rond=c=>`<b style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};vertical-align:-1px;margin-right:4px"></b>`;
+  if(!(src.lignes||[]).length) return `<span title="Ce site n'a pas pu être lu" style="font-size:inherit">${rond("#dc2626")}en panne</span>`;
+  const lu=src.lu||src.ancien||window.DONNEES.maj, h=lu.slice(11,16).replace(":","h");
+  const heures=(Date.now()-new Date(lu))/36e5;
+  if(heures<=3&&!src.erreur) return `<span title="Site lu normalement" style="font-size:inherit">${rond("#16a34a")}à jour ${h}</span>`;
+  const quand=lu.slice(0,10)===new Date().toLocaleDateString("sv-SE")?h:lu.slice(8,10)+"/"+lu.slice(5,7)+" "+h;
+  return `<span title="Le site n'a pas répondu : on montre la dernière lecture réussie" style="font-size:inherit">${rond("#f59e0b")}ancien ${quand}</span>`;
+}
 function tableau(id,nom,src){
   const L=src.lignes||[];
   const avecHum=id==="meteociel", avecDir=id==="meteociel", avecRaf=id!=="languedoc";  // humidité et direction seulement pour Meteociel ; Météo Languedoc ne donne pas de rafales
   const nbJours=new Set(L.map(l=>l.t.slice(0,10))).size;
-  let h=`<div class="bloc"><div class="bloc-titre">${nom}<span>${src.lieu?src.lieu+" · ":""}${src.erreur?"site non lu":nbJours+" jours"}${src.ancien?" · lu à "+src.ancien.slice(11,16).replace(":","h"):""}</span></div><div class="defile" data-id="${id}">`;
+  let h=`<div class="bloc"><div class="bloc-titre">${nom}<span>${src.lieu?src.lieu+" · ":""}${voyant(src)}</span></div><div class="defile" data-id="${id}">`;
   if(!L.length) return h+`<div class="err" style="margin:8px">Ce site n'a pas pu être lu cette fois-ci.</div></div></div>`;
   h+=`<table class="mc"><thead><tr class="tete"><td rowspan="2">Jour</td><td rowspan="2">Heure</td><td rowspan="2">Temp.</td>${avecDir||avecRaf?`<td colspan="${1+avecDir+avecRaf}">Vent km/h</td>`:`<td rowspan="2">Vent<br>km/h</td>`}<td rowspan="2">Pluie<br>sur 3h</td>${avecHum?`<td rowspan="2" title="Humidité">Hum.</td>`:""}<td rowspan="2">Temps</td></tr><tr class="tete">${avecDir?"<td>dir.</td>":""}${avecDir||avecRaf?"<td>moy.</td>":""}${avecRaf?"<td>raf.</td>":""}</tr></thead><tbody>`;
   const parJour={}; L.forEach(l=>{const j=l.t.slice(0,10); parJour[j]=(parJour[j]||0)+1;});
@@ -213,7 +223,7 @@ function vraiMeteociel(){
   const e=MC_ECHELLE;
   const morceau=(url,[x0,x1],[y0,y1])=>`<div class="mc-fenetre" style="width:${Math.ceil((x1-x0)*e)}px;height:${Math.ceil((y1-y0)*e)}px"><iframe src="${url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="left:-${x0*e}px;top:-${y0*e}px;transform:scale(${e})"></iframe></div>`;
   const largeur=Math.max(...MC_DECOUPE.map(d=>d.cols.reduce((t,[a,b])=>t+(b-a),0)))*e;
-  return `<div class="bloc" style="width:${Math.ceil(largeur)+17}px"><div class="bloc-titre">Meteociel<span title="La vraie page Meteociel, sans humidité ni pression">10 jours</span></div>
+  return `<div class="bloc" style="width:${Math.ceil(largeur)+17}px"><div class="bloc-titre">Meteociel<span title="La vraie page Meteociel, affichée en direct depuis leur site"><b style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:4px"></b>en direct</span></div>
     <div class="defile mcvrai">${MC_DECOUPE.map(d=>`<div class="mc-ligne">${d.cols.map(c=>morceau(MC_URL[d.page],c,d.y)).join("")}</div>`).join("")}</div></div>`;
 }
 // Rétrécit les 4 tableaux pour qu'ils tiennent en largeur et en hauteur sur l'écran
