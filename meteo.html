@@ -67,7 +67,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .quatre{display:grid;grid-template-columns:max-content repeat(3,auto);justify-content:stretch;gap:10px}  /* Meteociel (découpé, taille fixe) garde sa largeur ; la place libre va aux 3 autres */
 .quatre table.mc{width:100%}
 .mc-fenetre{position:relative;overflow:hidden;background:#fff;flex:none}
-.mc-ligne{display:flex}
+.mc-ligne{display:flex;position:relative;isolation:isolate}
+/* Retouches au raccord des 2 pages Meteociel (bas de la 1re) */
+.mc-raccord i{position:absolute;pointer-events:none}
+.mc-raccord .fond{left:0;width:291px;bottom:0;height:10px;background:#ccffff;mix-blend-mode:darken}   /* petit vide blanc possible : prend la couleur du tableau */
+.mc-raccord .jour{left:1px;width:30px;bottom:0;height:32px;background:#ccffff;mix-blend-mode:lighten}  /* le jour est déjà écrit dans la 2e page : une seule case */
+.mc-raccord .trait{left:32px;width:259px;bottom:0;height:1px;background:#a0a0b0}                         /* ligne entre les 2 heures */
 .mcvrai{overflow-x:hidden}
 .quatre table.mc-entete{position:sticky;top:0;z-index:2;width:291px;height:39px;margin:0;table-layout:fixed;font-size:11px}
 .defile .mc-entete td{padding:0;height:auto;overflow:hidden;line-height:1.2}
@@ -232,7 +237,7 @@ function vraiMeteociel(){
   const morceau=(url,[x0,x1],[y0,y1])=>`<div class="mc-fenetre" style="width:${Math.ceil((x1-x0)*e)}px;height:${Math.ceil((y1-y0)*e)}px"><iframe src="${url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="transform:scale(calc(${e} / var(--mc-zoom,1))) translate(-${x0}px,-${y0}px)"></iframe></div>`;
   const largeur=Math.max(...MC_DECOUPE.map(d=>d.cols.reduce((t,[a,b])=>t+(b-a),0)))*e;
   return `<div class="bloc" style="width:${Math.ceil(largeur)+17}px"><div class="bloc-titre">Meteociel<span title="La vraie page Meteociel, affichée en direct depuis leur site"><b style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:4px"></b>en direct</span></div>
-    <div class="defile mcvrai">${MC_ENTETE}${MC_DECOUPE.map(d=>`<div class="mc-ligne">${d.cols.map(c=>morceau(MC_URL[d.page],c,d.y)).join("")}</div>`).join("")}</div></div>`;
+    <div class="defile mcvrai">${MC_ENTETE}${MC_DECOUPE.map((d,i)=>`<div class="mc-ligne">${d.cols.map(c=>morceau(MC_URL[d.page],c,d.y)).join("")}${i===0?'<span class="mc-raccord"><i class="fond"></i><i class="jour"></i><i class="trait"></i></span>':""}</div>`).join("")}</div></div>`;
 }
 // Rétrécit les 4 tableaux pour qu'ils tiennent en largeur et en hauteur sur l'écran
 function ajusterTaille(){
