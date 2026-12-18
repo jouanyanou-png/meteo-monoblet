@@ -1,5 +1,5 @@
 # État : 03-tableau-de-bord-maman
-> Mis à jour le 15/12/2026
+> Mis à jour le 18/12/2026
 
 ## En cours
 - 5 briques en ligne : accueil, météo, investissements, musiques, « Mes chaînes » (/fil, fermée jusqu'au jour J).
@@ -7,7 +7,7 @@
   - Météo-France relu sur sa nouvelle page (il était figé au 10/12) : toutes les heures d'aujourd'hui et demain, plus forte rafale sur 3 h.
   - Météo Languedoc sur Alès (Le Vigan trop venté), sans colonne ni estimation de rafales.
   - Pas de 3 h gardé ; version heure par heure dans la branche git `version-heure-par-heure`.
-  - Meteociel bloque toujours le robot : la colonne Meteociel montre sa vraie page découpée et recollée (sans humidité ni pression, 3 jours + tendances = 10 jours), défile avec les autres. La moyenne de l'accueil garde le secours GFS.
+  - Meteociel bloque toujours le robot : la colonne Meteociel montre sa vraie page découpée et recollée (sans humidité ni pression, 3 jours + tendances = 10 jours), défile avec les autres. Depuis le 18/12 les 2 pages se suivent sans coupure : un seul en-tête, fixe en haut, et une seule case pour le jour au raccord. La moyenne de l'accueil garde le secours GFS.
   - Les 4 tableaux se partagent toute la largeur de l'écran.
   - Vérifié le 15/12 contre les sites (Météo-France, Agricole, Languedoc) : températures, icônes et vent correspondent.
   - Voyant dans le titre de chaque tableau (15/12) : vert à jour, orange ancien, rouge en panne ; Meteociel « en direct ».
@@ -18,8 +18,8 @@
 ## Prochaine étape
 - Lire le bilan de verif-meteo.md le 29/12.
 - Icône « couvert et averses » : montre un petit soleil (non corrigé, à décider si ça gêne).
-- Retour de sa mère sur la météo corrigée et le tableau Meteociel découpé.
-- Si Meteociel change sa mise en page, la découpe se décale : remesurer (positions dans MC_DECOUPE, meteo.html).
+- Retour de sa mère sur le raccord Meteociel (non testé sur son Linux). À revoir à une autre heure : si le tableau de Meteociel finit à une autre heure, le jour peut réapparaître 2 fois.
+- Si Meteociel change sa mise en page, la découpe se décale : remesurer (MC_DECOUPE et retouches .mc-raccord, meteo.html).
 - Décider : Météo Agricole, dessin exact de l'heure (comme le site) ou le plus nuageux des 3 heures (règle actuelle) ?
 - Brique « Dossiers en attente » (onglets) : testée d'abord dans 01-tableau-de-bord.
 - Jour J (quand sa mère a Claude) : voir PLAN-fil-telegram.md.
