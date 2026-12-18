@@ -72,7 +72,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .quatre table.mc-entete{position:sticky;top:0;z-index:2;width:291px;height:39px;margin:0;table-layout:fixed;font-size:11px}
 .defile .mc-entete td{padding:0;height:auto;overflow:hidden;line-height:1.2}
 .mc-entete td[title]{font-size:9px}
-.mc-fenetre iframe{position:absolute;width:1521px;height:1200px;border:0;pointer-events:none;transform-origin:0 0}
+.mc-fenetre iframe{position:absolute;width:1521px;height:1200px;border:0;pointer-events:none;left:0;top:0;transform-origin:0 0;zoom:var(--mc-zoom,1)}
 .bloc{background:#fff;min-width:0}
 .bloc-titre{background:#fff;color:#000066;font-family:Verdana,Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;padding:6px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bloc-titre span{font-weight:normal;font-size:11px}
@@ -218,8 +218,8 @@ function v4(){
 // Positions dans leur page affichée sur 1521 px de large utiles (écran 1536 moins la barre de défilement, mesurées le 18/12/2026, mêmes colonnes sur les 2 pages) : [x début, x fin], [y début, y fin].
 const MC_URL={prev:"https://www.meteociel.fr/previsions/10265/monoblet.htm",tend:"https://www.meteociel.fr/tendances/10265/monoblet.htm"};
 const MC_DECOUPE=[
-  {page:"prev",y:[420,1095],cols:[[467,715],[836,879]]},
-  {page:"tend",y:[421,1038],cols:[[467,715],[836,879]]}
+  {page:"prev",y:[420,1096],cols:[[467,715],[836,879]]},
+  {page:"tend",y:[420,1038],cols:[[467,715],[836,879]]}
 ];
 const MC_ECHELLE=1;
 // En-tête refait par nous (celui de Meteociel est coupé) : il reste fixe en haut et les 2 pages se suivent sans coupure.
@@ -229,7 +229,7 @@ const MC_ENTETE=`<table class="mc mc-entete"><colgroup>${MC_COLONNES.map(l=>`<co
   <tr class="tete"><td>dir.</td><td>moy.</td><td>raf.</td></tr></thead></table>`;
 function vraiMeteociel(){
   const e=MC_ECHELLE;
-  const morceau=(url,[x0,x1],[y0,y1])=>`<div class="mc-fenetre" style="width:${Math.ceil((x1-x0)*e)}px;height:${Math.ceil((y1-y0)*e)}px"><iframe src="${url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="left:-${x0*e}px;top:-${y0*e}px;transform:scale(${e})"></iframe></div>`;
+  const morceau=(url,[x0,x1],[y0,y1])=>`<div class="mc-fenetre" style="width:${Math.ceil((x1-x0)*e)}px;height:${Math.ceil((y1-y0)*e)}px"><iframe src="${url}" title="Tableau Meteociel pour Monoblet" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" style="transform:scale(calc(${e} / var(--mc-zoom,1))) translate(-${x0}px,-${y0}px)"></iframe></div>`;
   const largeur=Math.max(...MC_DECOUPE.map(d=>d.cols.reduce((t,[a,b])=>t+(b-a),0)))*e;
   return `<div class="bloc" style="width:${Math.ceil(largeur)+17}px"><div class="bloc-titre">Meteociel<span title="La vraie page Meteociel, affichée en direct depuis leur site"><b style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:4px"></b>en direct</span></div>
     <div class="defile mcvrai">${MC_ENTETE}${MC_DECOUPE.map(d=>`<div class="mc-ligne">${d.cols.map(c=>morceau(MC_URL[d.page],c,d.y)).join("")}</div>`).join("")}</div></div>`;
@@ -250,6 +250,9 @@ function ajusterTaille(){
   q.style.gridTemplateColumns="";
   const z=Math.min(1.8,(dispo-8)/besoin);
   q.style.zoom=z; hauteurs(z);
+  // Meteociel : sa page est toujours dessinée à l'échelle où on l'a mesurée (1,25), puis étirée.
+  // Sinon la hauteur des lignes change un peu selon l'écran et le raccord entre les 2 pages se voit.
+  q.style.setProperty("--mc-zoom",1.25/((window.devicePixelRatio||1)*z));
 }
 window.addEventListener("resize",()=>{if(version=="4") ajusterTaille();});
 function brancherDefilement(){
