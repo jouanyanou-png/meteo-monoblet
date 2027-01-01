@@ -210,6 +210,17 @@ def meteociel():
 
 
 # ---------------------------------------------------------- Meteo Agricole
+# Numero du dessin du site -> notre icone la plus ressemblante (la nuit : soleil a la place de la lune).
+# Le texte ne suffit pas : « Nuageux » y est dessine avec du soleil, « Ciel couvert et averses » sans soleil.
+DESSINS_AGRICOLE = {9: 61, 11: 61, 12: 63, 40: 63, 39: 80, 26: 3, 27: 2, 28: 2, 29: 2, 30: 2,
+                    31: 0, 32: 0, 33: 1, 34: 1}
+
+
+def dessin_agricole(cellule):
+    m = re.search(r"/Weather/numbers/(\d+)\.svg", cellule)
+    return DESSINS_AGRICOLE.get(int(m.group(1))) if m else None  # None : on se sert du texte
+
+
 def agricole():
     # heure par heure : page principale (2 jours) + page "j3" (le 3e jour en entier)
     pages = [lire(URL_AGRICOLE_H)]
@@ -242,7 +253,7 @@ def agricole():
             "moy": float(vents[0]) if vents else None, "raf": float(vents[1]) if len(vents) > 1 else None,
             "pluie": float(pm.group(1).replace(",", ".")) if pm else 0.0,
             "hum": float(hm.group(1)) if hm else None,
-            "ciel": ciel.group(1) if ciel else "", "pas": 1,
+            "ciel": ciel.group(1) if ciel else "", "code": dessin_agricole(c), "pas": 1,
         })
     # par jour (10 jours)
     s = lire(URL_AGRICOLE_J)
@@ -270,9 +281,29 @@ def agricole():
             "date": date_du_jour(int(num)), "tmin": float(tmin.group(1)) if tmin else None, "tmax": float(tmax.group(1)),
             "dir": dir_en_degres(dirm.group(1)) if dirm else None,
             "moy": float(vents[0]) if vents else None, "raf": float(vents[1]) if len(vents) > 1 else None,
-            "ciel": ciel.group(1) if ciel else "",
+            "ciel": ciel.group(1) if ciel else "", "code": dessin_agricole(c),
         })
     return {"points": points, "jours": jours}
+
+
+def completer_heures_passees(lignes, points, anciennes):
+    """Le site efface les heures passees. Sans elles, la ligne passee etait inventee avec la meteo de la
+    journee entiere, et la pluie sur 3 h de la ligne en cours etait incomplete : on reprend notre lecture d'avant."""
+    if not points:
+        return lignes
+    debut = min(p["t"] for p in points)
+    avant = {l["t"]: l for l in anciennes if not l.get("estime")}
+    resultat = []
+    for l in lignes:
+        t, vieille = dt.datetime.fromisoformat(l["t"]), avant.get(l["t"])
+        if t < debut:
+            if vieille:
+                resultat.append(vieille)
+            continue
+        if t - 2 * H < debut and vieille and vieille.get("pluie") is not None:
+            l = dict(l, pluie=vieille["pluie"])
+        resultat.append(l)
+    return resultat
 
 
 # ------------------------------------------------------------- Meteo-France
@@ -441,7 +472,7 @@ def languedoc():
 
 
 # ------------------------------------------------- mise sur la grille de 3h
-def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=False, sans_rafales=False):
+def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=False, sans_rafales=False, ciel_exact=False):
     points = sorted(points, key=lambda p: p["t"])
     exacts = {p["t"]: p for p in points}
     # reperes de temperature pour estimer entre deux valeurs connues
@@ -468,8 +499,11 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
             p = exacts[t]
             ligne = {k: p[k] for k in ("temp", "dir", "moy", "raf", "hum", "ciel")}
             if p["pas"] == 1:
-                autour = [exacts[t + k * H]["ciel"] for k in (-1, 0, 1) if t + k * H in exacts]
-                ligne["ciel"] = max(autour, key=lambda c: (FORCE_CIEL.index(code_ciel(c)), c == p["ciel"]))
+                if ciel_exact:  # le dessin de l'heure affichee, comme sur le site
+                    ligne["code"] = p.get("code")
+                else:
+                    autour = [exacts[t + k * H]["ciel"] for k in (-1, 0, 1) if t + k * H in exacts]
+                    ligne["ciel"] = max(autour, key=lambda c: (FORCE_CIEL.index(code_ciel(c)), c == p["ciel"]))
                 ligne["pluie"] = round(sum(exacts[t - k * H]["pluie"] for k in range(3) if t - k * H in exacts), 1)
                 ligne["estime"] = False
             else:
@@ -491,7 +525,7 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
             if source is None:
                 t += 3 * H
                 continue
-            for k in ("dir", "moy", "raf", "ciel"):
+            for k in ("dir", "moy", "raf", "ciel", "code"):
                 ligne[k] = source.get(k)
             if ligne["pluie"] is None and source.get("pluie_jour") is not None:
                 ligne["pluie"] = round(source["pluie_jour"] / 8, 1)  # total du jour partage sur 8 lignes de 3h
@@ -512,7 +546,8 @@ def uniformiser(points=(), periodes=(), jours=(), rafales_cachees_si_faibles=Fal
             else:
                 ligne["temp"] = (avant[-1] if avant else apres[0])[1]
         ligne["t"] = t.isoformat(timespec="minutes")
-        ligne["code"] = code_ciel(ligne.get("ciel"))
+        if ligne.get("code") is None:
+            ligne["code"] = code_ciel(ligne.get("ciel"))
         if ligne.get("pluie") is None:
             # le site ne donne pas de mm : on ecrit le niveau de pluie lu dans son ciel
             c = ligne["code"]
@@ -560,7 +595,10 @@ def main():
                     brut = f()
             lignes = uniformiser(brut.get("points", ()), brut.get("periodes", ()), brut.get("jours", ()),
                                  rafales_cachees_si_faibles=(nom == "meteofrance"),
-                                 sans_rafales=(nom == "languedoc"))
+                                 sans_rafales=(nom == "languedoc"), ciel_exact=(nom == "agricole"))
+            if nom == "agricole":
+                lignes = completer_heures_passees(lignes, brut["points"],
+                                                  avant.get("sources", {}).get(nom, {}).get("lignes", []))
             # "lu" : heure de la derniere lecture reussie (voyant vert/orange/rouge de la page meteo)
             resultat["sources"][nom] = {"lignes": lignes, "lieu": brut.get("lieu"), "lu": resultat["maj"]}
             if secours:
